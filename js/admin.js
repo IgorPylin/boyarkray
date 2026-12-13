@@ -653,8 +653,20 @@
   function bindProductEditButtons(root) {
     if (!root) return;
     root.querySelectorAll("[data-edit-product]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
+      btn.addEventListener("click", function (event) {
+        event.stopPropagation();
         openProduct(Number(btn.getAttribute("data-edit-product")));
+      });
+    });
+    root.querySelectorAll("[data-open-product]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        openProduct(Number(el.getAttribute("data-open-product")));
+      });
+      el.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openProduct(Number(el.getAttribute("data-open-product")));
+        }
       });
     });
   }
@@ -672,7 +684,11 @@
               '" alt="" width="48" height="36" style="width:48px;height:36px;object-fit:contain;background:#f3f5ef;border-radius:6px">'
             : "—";
           return (
-            "<tr>" +
+            '<tr class="admin-product-row" data-open-product="' +
+            p.id +
+            '" tabindex="0" role="button" aria-label="Открыть товар ' +
+            escapeHtml(p.sku) +
+            '">' +
             "<td>" +
             thumb +
             "</td>" +
@@ -711,7 +727,11 @@
               '" width="800" height="600" loading="lazy">'
             : '<span class="catalog-status">Нет фото</span>';
           return (
-            '<article class="admin-product-card">' +
+            '<article class="admin-product-card" data-open-product="' +
+            p.id +
+            '" tabindex="0" role="button" aria-label="Открыть товар ' +
+            escapeHtml(p.sku) +
+            '">' +
             '<div class="admin-product-card__media">' +
             media +
             "</div>" +

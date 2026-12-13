@@ -102,6 +102,15 @@
     <a href="/order/" class="btn btn--primary">Заявка <span class="btn__badge" data-cart-count hidden>0</span></a>
   </div>
 
+  <div class="modal" id="product-detail-modal" aria-hidden="true" role="dialog" aria-labelledby="product-detail-title">
+    <div class="modal__dialog modal__dialog--product-detail">
+      <button type="button" class="modal__close product-detail__close" data-close-product-detail aria-label="Закрыть">×</button>
+      <div class="product-detail" id="product-detail-root">
+        <p class="catalog-status">Загрузка…</p>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="price-modal" aria-hidden="true" role="dialog" aria-labelledby="price-modal-title">
     <div class="modal__dialog">
       <div class="modal__head">
