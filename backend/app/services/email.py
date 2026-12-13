@@ -90,9 +90,20 @@ def notify_admin_new_order(number: str, company: str, delivery_date: str, needs_
     return _safe(admin, f"Новая заявка {number}", body)
 
 
-def notify_admin_price_request(email: str, company: str | None) -> bool:
+def notify_admin_price_request(
+    email: str,
+    company: str | None,
+    *,
+    name: str | None = None,
+    phone: str | None = None,
+) -> bool:
     admin = get_settings().admin_email
-    body = f"Запрос прайса от {email}. Компания: {company or '—'}."
+    body = (
+        f"Запрос прайса от {email}.\n"
+        f"Имя: {name or '—'}\n"
+        f"Компания: {company or '—'}\n"
+        f"Телефон: {phone or '—'}"
+    )
     return _safe(admin, "Новый запрос прайса", body)
 
 
