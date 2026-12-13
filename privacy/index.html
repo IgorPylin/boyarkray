@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Политика обработки персональных данных — Боярский Край Фреш</title>
+  <meta name="description" content="Политика обработки персональных данных Боярский Край Фреш.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/logo-fresh.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="/" class="header__brand"><img src="/assets/images/logo-fresh.svg" alt="" class="header__logo" width="40" height="40"><span class="header__name">Боярский Край <span class="header__name-sub">Фреш</span></span></a>
+      <nav class="header__nav" aria-label="Основное меню">
+        <ul class="header__nav-list">
+          <li><a href="/catalog/" class="header__nav-link">Каталог</a></li>
+          <li><a href="/order/" class="header__nav-link">Заявка</a></li>
+          <li><a href="/account/?auth=1" class="header__nav-link" data-auth-guest data-open-auth-modal>Войти</a></li>
+          <li><a href="/account/" class="header__nav-link" data-auth-user hidden>Кабинет</a></li>
+          <li><a href="/admin/" class="header__nav-link" data-auth-admin hidden>Админка</a></li>
+          <li><a href="#" class="header__nav-link" data-auth-logout hidden>Выйти</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <a href="/order/" class="btn btn--primary btn--small header__cta-desktop">Заявка <span class="btn__badge" data-cart-count hidden>0</span></a>
+        <button class="header__menu-btn" id="menu-btn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-nav">
+          <svg class="header__menu-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="header__mobile-nav" id="mobile-nav">
+      <ul class="header__mobile-nav-list">
+        <li><a href="/catalog/" class="header__mobile-nav-link">Каталог</a></li>
+        <li><a href="/order/" class="header__mobile-nav-link">Заявка</a></li>
+        <li><a href="/account/?auth=1" class="header__mobile-nav-link" data-auth-guest data-open-auth-modal>Войти</a></li>
+        <li><a href="/account/" class="header__mobile-nav-link" data-auth-user hidden>Кабинет</a></li>
+        <li><a href="/admin/" class="header__mobile-nav-link" data-auth-admin hidden>Админка</a></li>
+        <li><a href="#" class="header__mobile-nav-link" data-auth-logout hidden>Выйти</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="app-shell">
+    <div class="container" style="max-width:720px">
+      <div class="page-hero">
+        <h1 class="page-hero__title">Политика обработки персональных данных</h1>
+        <p class="page-hero__subtitle">Краткие сведения об обработке данных при запросе прайса, регистрации и оформлении заявок.</p>
+      </div>
+      <div class="panel">
+        <p class="panel__text">Оператор обрабатывает данные, которые вы добровольно указываете в формах сайта: имя, email, телефон, название компании, адрес доставки и сведения о заказе.</p>
+        <p class="panel__text">Цель обработки — ответ на запрос прайса, создание личного кабинета, оформление и исполнение заявок на поставку, связь по статусу заказа.</p>
+        <p class="panel__text">Данные не передаются третьим лицам для рекламы. Доступ имеют только уполномоченные сотрудники оператора, необходимые для обработки заявок.</p>
+        <p class="panel__text">Вы можете запросить уточнение или удаление данных, написав на контактный email, указанный на сайте.</p>
+        <p class="panel__text">Отправляя форму, вы подтверждаете согласие на обработку указанных персональных данных в описанных целях.</p>
+        <p class="panel__text"><a href="/">← На главную</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/cart.js" defer></script>
+  <script src="/js/main.js" defer></script>
+</body>
+</html>

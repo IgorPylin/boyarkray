@@ -64,11 +64,11 @@ def notify_verify(email: str, token: str) -> bool:
 
 def notify_reset(email: str, token: str) -> bool:
     settings = get_settings()
+    reset_url = f"{settings.public_base_url.rstrip('/')}/account/?reset_token={token}"
     body = (
         "Запрос на смену пароля в сервисе «Боярский Край Фреш».\n\n"
-        f"Токен: {token}\n"
-        f"Отправьте его методом POST на {settings.public_base_url}/api/v1/auth/reset-password\n"
-        "Если вы не запрашивали смену пароля, проигнорируйте это письмо.\n"
+        f"Откройте ссылку, чтобы задать новый пароль:\n{reset_url}\n\n"
+        "Ссылка действует ограниченное время. Если вы не запрашивали смену пароля, проигнорируйте это письмо.\n"
     )
     return _safe(email, "Восстановление пароля", body)
 

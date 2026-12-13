@@ -103,6 +103,12 @@
     login: function (payload) {
       return request("/auth/login", { method: "POST", json: payload });
     },
+    forgotPassword: function (payload) {
+      return request("/auth/forgot-password", { method: "POST", json: payload });
+    },
+    resetPassword: function (payload) {
+      return request("/auth/reset-password", { method: "POST", json: payload });
+    },
     logout: function () {
       return request("/auth/logout", { method: "POST", json: {} });
     },

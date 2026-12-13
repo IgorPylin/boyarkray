@@ -275,7 +275,8 @@
       $("account-user").hidden = true;
       var adminGate = $("account-admin-gate");
       if (adminGate) adminGate.hidden = true;
-      if (window.BoyarFresh && window.BoyarFresh.openAuthModal) {
+      var params = new URLSearchParams(window.location.search);
+      if (!params.get("reset_token") && !params.get("token") && window.BoyarFresh && window.BoyarFresh.openAuthModal) {
         window.BoyarFresh.openAuthModal("login");
       }
     }
