@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 
 from app.deps import Db, IdempotencyKeyHeader, OptionalUser, VerifiedCustomer
@@ -11,6 +11,7 @@ from app.services.orders import (
     list_customer_orders,
     serialize_order,
 )
+
 router = APIRouter(prefix="/orders", tags=["orders"])
 
 
@@ -22,7 +23,6 @@ def estimate(body: EstimateIn, db: Db):
 @router.post("")
 def create(
     body: OrderCreate,
-    response: Response,
     db: Db,
     user: OptionalUser,
     idempotency_key: IdempotencyKeyHeader,
