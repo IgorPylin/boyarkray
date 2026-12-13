@@ -46,7 +46,8 @@
     return -1;
   }
 
-  function upsert(product, quantityMilli) {
+  function upsert(product, quantityMilli, options) {
+    options = options || {};
     var draft = read();
     var idx = findIndex(draft.items, product.id);
     var entry = {
@@ -59,10 +60,26 @@
       step_qty_milli: product.step_qty_milli || 1000,
       image_path: product.image_path || null,
     };
-    if (idx >= 0) draft.items[idx] = entry;
-    else draft.items.push(entry);
+    if (idx >= 0) {
+      if (options.replace) {
+        draft.items[idx] = entry;
+      } else {
+        draft.items[idx].quantity_milli =
+          Number(draft.items[idx].quantity_milli || 0) + Number(quantityMilli || 0);
+        draft.items[idx].unit = entry.unit;
+        draft.items[idx].name = entry.name;
+        draft.items[idx].image_path = entry.image_path;
+      }
+      entry = draft.items[idx];
+    } else {
+      draft.items.push(entry);
+    }
     write(draft);
     return entry;
+  }
+
+  function add(product, quantityMilli) {
+    return upsert(product, quantityMilli, { replace: false });
   }
 
   function setQuantity(productId, quantityMilli) {
@@ -104,6 +121,7 @@
     getItems: getItems,
     getCount: getCount,
     upsert: upsert,
+    add: add,
     setQuantity: setQuantity,
     remove: remove,
     clear: clear,

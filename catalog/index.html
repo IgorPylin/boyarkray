@@ -49,25 +49,35 @@
     </nav>
   </header>
 
-  <main class="app-shell">
+  <main class="app-shell catalog-page">
     <div class="container">
-      <div class="page-hero">
-        <h1 class="page-hero__title">Каталог</h1>
-        <p class="page-hero__subtitle">Ищите по названию, фильтруйте по категории и добавляйте позиции в черновик заявки. Публичные цены отключены — в карточке отображается «Цена по запросу».</p>
+      <div class="page-hero page-hero--catalog">
+        <h1 class="page-hero__title" id="catalog-results-title" tabindex="-1">Каталог</h1>
+        <p class="page-hero__subtitle">Выберите товары и количество. Рассчитаем стоимость и условия доставки по вашей заявке.</p>
       </div>
 
-      <div class="catalog-toolbar">
+      <div class="catalog-toolbar" id="catalog-results">
         <label class="form__field">
-          <span class="sr-only">Поиск</span>
-          <input class="form__input" id="catalog-search" type="search" placeholder="Поиск по названию" autocomplete="off">
+          <span class="form__label" for="catalog-search">Поиск</span>
+          <input class="form__input" id="catalog-search" type="search" placeholder="Название или артикул" autocomplete="off">
         </label>
-        <p class="catalog-status" id="catalog-status">Загрузка…</p>
-        <button type="button" class="btn btn--ghost" id="catalog-clear">Сбросить</button>
+        <label class="form__field catalog-category-select">
+          <span class="form__label" for="category-select">Категория</span>
+          <select class="form__select" id="category-select" aria-label="Все категории"></select>
+        </label>
+        <div class="catalog-toolbar__meta">
+          <p class="catalog-status" id="catalog-status">Загрузка…</p>
+          <button type="button" class="btn btn--ghost btn--small" id="catalog-clear">Сбросить</button>
+          <button type="button" class="btn btn--secondary btn--small" id="catalog-retry" hidden>Повторить</button>
+        </div>
       </div>
 
-      <div class="chips" id="category-chips" aria-label="Категории"></div>
+      <div class="chips chips--desktop" id="category-chips" aria-label="Категории"></div>
       <div class="product-grid" id="product-grid"></div>
-      <p class="catalog-empty" id="catalog-empty" hidden>Ничего не найдено. Попробуйте другой запрос или категорию.</p>
+      <div class="catalog-empty" id="catalog-empty" hidden>
+        <p>Ничего не найдено. Попробуйте другой запрос или категорию.</p>
+        <button type="button" class="btn btn--secondary btn--small" id="catalog-empty-reset">Сбросить фильтры</button>
+      </div>
       <div class="pagination" id="catalog-pagination"></div>
     </div>
   </main>

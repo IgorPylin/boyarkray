@@ -47,6 +47,8 @@ class Product(Base):
     source_row: Mapped[int | None] = mapped_column()
     description: Mapped[str | None] = mapped_column(Text)
     image_path: Mapped[str | None] = mapped_column(String(300))
+    image_alt: Mapped[str | None] = mapped_column(String(300))
+    image_status: Mapped[str | None] = mapped_column(String(40))
     unit: Mapped[str | None] = mapped_column(String(32))
     min_qty_milli: Mapped[int | None] = mapped_column()
     step_qty_milli: Mapped[int | None] = mapped_column()

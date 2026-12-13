@@ -94,7 +94,10 @@
           </div>
         </div>
         <div class="hero__image-wrap reveal" data-delay="2">
-          <img src="./assets/images/hero-produce.svg" alt="Овощи, фрукты и зелень в оптовых ящиках" class="hero__image" width="800" height="640" fetchpriority="high">
+          <picture>
+            <source media="(max-width: 767px)" srcset="./assets/images/hero-fresh-mobile.webp" width="800" height="1000">
+            <img src="./assets/images/hero-fresh.webp" alt="Свежие овощи, фрукты и зелень для оптовых поставок" class="hero__image" width="1920" height="1080" fetchpriority="high">
+          </picture>
         </div>
       </div>
     </section>
@@ -109,31 +112,31 @@
 
         <div class="cards-grid cards-grid--categories">
           <a class="cat-card reveal" href="/catalog/?category=vegetables">
-            <img class="cat-card__image" src="./assets/images/categories/vegetables.svg" alt="" width="640" height="480" loading="lazy">
+            <img class="cat-card__image" src="./assets/images/categories/vegetables.webp" alt="Овощи" width="800" height="600" loading="lazy">
             <div class="cat-card__body"><h3 class="cat-card__title">Овощи</h3><p class="cat-card__text">Томаты, огурцы, картофель, лук и сезонные позиции</p></div>
           </a>
           <a class="cat-card reveal" data-delay="1" href="/catalog/?category=greens">
-            <img class="cat-card__image" src="./assets/images/categories/greens.svg" alt="" width="640" height="480" loading="lazy">
+            <img class="cat-card__image" src="./assets/images/categories/greens.webp" alt="Зелень и салаты" width="800" height="600" loading="lazy">
             <div class="cat-card__body"><h3 class="cat-card__title">Зелень и салаты</h3><p class="cat-card__text">Салаты, руккола и листовая зелень</p></div>
           </a>
           <a class="cat-card reveal" data-delay="2" href="/catalog/?category=fruit">
-            <img class="cat-card__image" src="./assets/images/categories/fruit.svg" alt="" width="640" height="480" loading="lazy">
+            <img class="cat-card__image" src="./assets/images/categories/fruit.webp" alt="Фрукты и виноград" width="800" height="600" loading="lazy">
             <div class="cat-card__body"><h3 class="cat-card__title">Фрукты и виноград</h3><p class="cat-card__text">Яблоки и виноград для кухни и витрины</p></div>
           </a>
           <a class="cat-card reveal" data-delay="3" href="/catalog/?category=exotic">
-            <img class="cat-card__image" src="./assets/images/categories/exotic.svg" alt="" width="640" height="480" loading="lazy">
+            <img class="cat-card__image" src="./assets/images/categories/exotic.webp" alt="Экзотика и цитрусы" width="800" height="600" loading="lazy">
             <div class="cat-card__body"><h3 class="cat-card__title">Экзотика и цитрусы</h3><p class="cat-card__text">Бананы, цитрусовые и экзотические фрукты</p></div>
           </a>
           <a class="cat-card reveal" href="/catalog/?category=pickles">
-            <img class="cat-card__image" src="./assets/images/categories/pickles.svg" alt="" width="640" height="480" loading="lazy">
+            <img class="cat-card__image" src="./assets/images/categories/pickles.webp" alt="Соленья и маринады" width="800" height="600" loading="lazy">
             <div class="cat-card__body"><h3 class="cat-card__title">Соленья и маринады</h3><p class="cat-card__text">Квашеная капуста, соленья и маринады</p></div>
           </a>
           <a class="cat-card reveal" data-delay="1" href="/catalog/?category=nuts">
-            <img class="cat-card__image" src="./assets/images/categories/nuts.svg" alt="" width="640" height="480" loading="lazy">
+            <img class="cat-card__image" src="./assets/images/categories/nuts.webp" alt="Орехи и семечки" width="800" height="600" loading="lazy">
             <div class="cat-card__body"><h3 class="cat-card__title">Орехи и семечки</h3><p class="cat-card__text">Орехи и семечки для кухни и продажи</p></div>
           </a>
           <a class="cat-card reveal" data-delay="2" href="/catalog/?category=dried">
-            <img class="cat-card__image" src="./assets/images/categories/dried.svg" alt="" width="640" height="480" loading="lazy">
+            <img class="cat-card__image" src="./assets/images/categories/dried.webp" alt="Сухофрукты и цукаты" width="800" height="600" loading="lazy">
             <div class="cat-card__body"><h3 class="cat-card__title">Сухофрукты и цукаты</h3><p class="cat-card__text">Курага, изюм, цукаты и смеси</p></div>
           </a>
         </div>
@@ -196,13 +199,12 @@
         <div class="section__head reveal">
           <span class="eyebrow">Контакты</span>
           <h2 class="section__title" id="contacts-title">Свяжитесь с нами</h2>
-          <p class="section__subtitle">Оставьте запрос на прайс или сформируйте заявку из каталога. Точные контакты и юридические реквизиты будут добавлены после согласования.</p>
+          <p class="section__subtitle">Оставьте запрос на прайс или сформируйте заявку из каталога — ответим после обработки обращения.</p>
         </div>
         <div class="contacts__grid">
           <div class="panel reveal">
             <h3 class="panel__title">Боярский Край Фреш</h3>
-            <p class="panel__text">Оптовые поставки овощей, фруктов и зелени для бизнеса в Москве.</p>
-            <p class="panel__text">Рабочий сценарий: запрос прайса или заявка на расчёт КП.</p>
+            <p class="panel__text">Оптовые поставки овощей, фруктов и зелени для ресторанов, кафе, магазинов и производств Москвы.</p>
             <div class="hero__actions">
               <button type="button" class="btn btn--primary" data-open-price-modal data-event="click_price_contacts">Запросить прайс</button>
               <a href="/catalog/" class="btn btn--secondary" data-event="click_catalog_contacts">Открыть каталог</a>
@@ -210,7 +212,7 @@
           </div>
           <div class="panel reveal" data-delay="2">
             <h3 class="panel__title">Быстрый запрос прайса</h3>
-            <p class="panel__text">Укажите email — мы отправим актуальный прайс после обработки запроса. Исторический файл автоматически не выдаётся.</p>
+            <p class="panel__text">Укажите email — отправим актуальный прайс после обработки запроса.</p>
             <button type="button" class="btn btn--accent" data-open-price-modal>Открыть форму</button>
             <p class="form__hint" style="margin-top:1rem">Отправляя данные, вы подтверждаете согласие на обработку персональных данных для ответа на запрос.</p>
           </div>

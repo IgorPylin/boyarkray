@@ -9,40 +9,38 @@
     pageSize: 24,
     total: 0,
     publicPrices: false,
+    requestId: 0,
   };
 
-  var CATEGORY_IMAGES = {
-    vegetables: "/assets/images/categories/vegetables.svg",
-    greens: "/assets/images/categories/greens.svg",
-    fruit: "/assets/images/categories/fruit.svg",
-    exotic: "/assets/images/categories/exotic.svg",
-    pickles: "/assets/images/categories/pickles.svg",
-    nuts: "/assets/images/categories/nuts.svg",
-    dried: "/assets/images/categories/dried.svg",
-  };
+  var PLACEHOLDER_LABEL = "Фото уточняется";
 
   function $(id) {
     return document.getElementById(id);
   }
 
-  function qtyFromInput(input, product) {
-    var raw = parseFloat(String(input.value).replace(",", "."));
-    if (!isFinite(raw) || raw <= 0) raw = (product.min_qty_milli || 1000) / 1000;
-    var milli = Math.round(raw * 1000);
-    var step = product.step_qty_milli || 1000;
-    var min = product.min_qty_milli || step;
-    if (milli < min) milli = min;
-    milli = Math.round(milli / step) * step;
-    if (milli < min) milli = min;
-    return milli;
+  function escapeHtml(value) {
+    return String(value || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function skuImagePath(sku) {
+    if (!sku) return null;
+    return "/assets/images/catalog/" + String(sku).toLowerCase() + ".webp";
   }
 
   function productImage(product) {
     if (product.image_path) return product.image_path;
-    if (product.category_slug && CATEGORY_IMAGES[product.category_slug]) {
-      return CATEGORY_IMAGES[product.category_slug];
+    return skuImagePath(product.sku) || "/assets/images/categories/vegetables.webp";
+  }
+
+  function productAlt(product) {
+    if (product.image_status === "placeholder") {
+      return PLACEHOLDER_LABEL + ": " + (product.name || product.sku);
     }
-    return "/assets/images/categories/vegetables.svg";
+    return product.image_alt || product.name || product.sku;
   }
 
   function priceLabel(product) {
@@ -54,35 +52,107 @@
 
   function unitLabel(product) {
     if (!product.unit) return "Единица уточняется";
-    return "Ед.: " + product.unit;
+    return product.unit;
   }
 
-  function renderChips() {
-    var root = $("category-chips");
-    if (!root) return;
-    var html =
-      '<button type="button" class="chip' +
-      (!state.category ? " is-active" : "") +
-      '" data-category="">Все</button>';
-    state.categories.forEach(function (cat) {
-      html +=
+  function qtyStep(product) {
+    return (product.step_qty_milli || 1000) / 1000;
+  }
+
+  function qtyMin(product) {
+    return (product.min_qty_milli || product.step_qty_milli || 1000) / 1000;
+  }
+
+  function normalizeQty(raw, product) {
+    var step = qtyStep(product);
+    var min = qtyMin(product);
+    var value = parseFloat(String(raw).replace(",", "."));
+    if (!isFinite(value) || value <= 0) {
+      return { ok: false, value: min, message: "Укажите количество больше нуля" };
+    }
+    var milli = Math.round(value * 1000);
+    var stepMilli = Math.round(step * 1000);
+    if (milli % stepMilli !== 0) {
+      milli = Math.round(milli / stepMilli) * stepMilli;
+    }
+    if (milli < Math.round(min * 1000)) {
+      return { ok: false, value: min, message: "Минимум: " + min + " " + unitLabel(product) };
+    }
+    return { ok: true, value: milli / 1000, milli: milli, message: "" };
+  }
+
+  function syncUrl() {
+    var params = new URLSearchParams();
+    if (state.category) params.set("category", state.category);
+    if (state.q) params.set("q", state.q);
+    if (state.page > 1) params.set("page", String(state.page));
+    var qs = params.toString();
+    var next = window.location.pathname + (qs ? "?" + qs : "");
+    if (next !== window.location.pathname + window.location.search) {
+      history.pushState({ catalog: true }, "", next);
+    }
+  }
+
+  function readUrlState() {
+    var params = new URLSearchParams(window.location.search);
+    state.category = params.get("category") || "";
+    state.q = (params.get("q") || "").trim();
+    var page = parseInt(params.get("page") || "1", 10);
+    state.page = isFinite(page) && page > 0 ? page : 1;
+  }
+
+  function renderFilters() {
+    var chips = $("category-chips");
+    var select = $("category-select");
+    if (chips) {
+      var html =
         '<button type="button" class="chip' +
-        (state.category === cat.slug ? " is-active" : "") +
-        '" data-category="' +
-        cat.slug +
-        '">' +
-        cat.name +
-        "</button>";
-    });
-    root.innerHTML = html;
-    root.querySelectorAll(".chip").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.category = btn.getAttribute("data-category") || "";
-        state.page = 1;
-        renderChips();
-        loadProducts();
+        (!state.category ? " is-active" : "") +
+        '" data-category="" aria-pressed="' +
+        (!state.category ? "true" : "false") +
+        '">Все</button>';
+      state.categories.forEach(function (cat) {
+        var active = state.category === cat.slug;
+        html +=
+          '<button type="button" class="chip' +
+          (active ? " is-active" : "") +
+          '" data-category="' +
+          escapeHtml(cat.slug) +
+          '" aria-pressed="' +
+          (active ? "true" : "false") +
+          '">' +
+          escapeHtml(cat.name) +
+          "</button>";
       });
-    });
+      chips.innerHTML = html;
+      chips.querySelectorAll(".chip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.category = btn.getAttribute("data-category") || "";
+          state.page = 1;
+          renderFilters();
+          syncUrl();
+          loadProducts();
+        });
+      });
+    }
+    if (select) {
+      var options =
+        '<option value="">Все категории</option>' +
+        state.categories
+          .map(function (cat) {
+            return (
+              '<option value="' +
+              escapeHtml(cat.slug) +
+              '"' +
+              (state.category === cat.slug ? " selected" : "") +
+              ">" +
+              escapeHtml(cat.name) +
+              "</option>"
+            );
+          })
+          .join("");
+      select.innerHTML = options;
+    }
   }
 
   function renderProducts(items) {
@@ -95,19 +165,36 @@
       return;
     }
     if (empty) empty.hidden = true;
+
     root.innerHTML = items
-      .map(function (product) {
+      .map(function (product, index) {
         var canOrder = Boolean(product.unit);
-        var defaultQty = ((product.min_qty_milli || 1000) / 1000).toString();
+        var step = qtyStep(product);
+        var min = qtyMin(product);
+        var eager = index < 4;
+        var statusBadge =
+          product.image_status === "placeholder"
+            ? '<span class="product-card__badge">' + PLACEHOLDER_LABEL + "</span>"
+            : product.image_status === "requires_supplier_review"
+              ? '<span class="product-card__badge product-card__badge--note">Иллюстрация уточняется</span>'
+              : "";
         return (
           '<article class="product-card" data-product-id="' +
           product.id +
           '">' +
-          '<div class="product-card__media"><img src="' +
-          productImage(product) +
+          '<div class="product-card__media">' +
+          statusBadge +
+          '<img src="' +
+          escapeHtml(productImage(product)) +
           '" alt="' +
-          escapeHtml(product.name) +
-          '" width="640" height="480" loading="lazy"></div>' +
+          escapeHtml(productAlt(product)) +
+          '" width="800" height="600" ' +
+          (eager ? 'fetchpriority="high"' : 'loading="lazy"') +
+          ' onerror="this.onerror=null;this.removeAttribute(\'src\');this.alt=\'' +
+          PLACEHOLDER_LABEL +
+          "';this.parentNode.classList.add('is-missing');\"" +
+          ">" +
+          "</div>" +
           '<div class="product-card__body">' +
           '<div class="product-card__sku">' +
           escapeHtml(product.sku) +
@@ -115,11 +202,8 @@
           '<h2 class="product-card__title">' +
           escapeHtml(product.name) +
           "</h2>" +
-          (product.description
-            ? '<p class="product-card__meta">' + escapeHtml(product.description) + "</p>"
-            : "") +
-          '<p class="product-card__meta">' +
-          unitLabel(product) +
+          '<p class="product-card__meta">Ед.: ' +
+          escapeHtml(unitLabel(product)) +
           "</p>" +
           '<p class="product-card__price">' +
           priceLabel(product) +
@@ -127,15 +211,32 @@
           (canOrder
             ? '<div class="product-card__actions">' +
               '<div class="qty-input" data-qty>' +
-              '<button type="button" data-qty-dec aria-label="Уменьшить">−</button>' +
-              '<input type="number" min="0.001" step="0.001" value="' +
-              defaultQty +
-              '" aria-label="Количество">' +
-              '<button type="button" data-qty-inc aria-label="Увеличить">+</button>' +
+              '<button type="button" data-qty-dec aria-label="Уменьшить количество, ' +
+              escapeHtml(product.name) +
+              '">−</button>' +
+              '<input type="number" min="' +
+              min +
+              '" step="' +
+              step +
+              '" value="' +
+              min +
+              '" aria-label="Количество, ' +
+              escapeHtml(product.name) +
+              ", " +
+              escapeHtml(unitLabel(product)) +
+              '">' +
+              '<button type="button" data-qty-inc aria-label="Увеличить количество, ' +
+              escapeHtml(product.name) +
+              '">+</button>' +
               "</div>" +
               '<button type="button" class="btn btn--primary btn--small" data-add>Добавить</button>' +
+              '<p class="product-card__qty-unit" aria-hidden="true">' +
+              escapeHtml(unitLabel(product)) +
+              "</p>" +
+              '<p class="form__error product-card__error" hidden></p>' +
+              '<p class="sr-only" data-live aria-live="polite"></p>' +
               "</div>"
-            : '<p class="alert alert--info">Позиция доступна для просмотра. Количество можно будет заказать после подтверждения единицы измерения.</p>') +
+            : '<p class="alert alert--info">Количество станет доступно после подтверждения единицы.</p>') +
           "</div></article>"
         );
       })
@@ -148,26 +249,44 @@
       if (!product || !product.unit) return;
       var qtyBox = card.querySelector("[data-qty]");
       var input = qtyBox.querySelector("input");
-      var step = (product.step_qty_milli || 1000) / 1000;
+      var error = card.querySelector(".product-card__error");
+      var live = card.querySelector("[data-live]");
+      var step = qtyStep(product);
 
       qtyBox.querySelector("[data-qty-dec]").addEventListener("click", function () {
-        var current = parseFloat(input.value) || step;
-        input.value = String(Math.max(step, Math.round((current - step) * 1000) / 1000));
+        var next = Math.max(qtyMin(product), Math.round(((parseFloat(input.value) || step) - step) * 1000) / 1000);
+        input.value = String(next);
+        if (error) error.hidden = true;
       });
       qtyBox.querySelector("[data-qty-inc]").addEventListener("click", function () {
-        var current = parseFloat(input.value) || 0;
-        input.value = String(Math.round((current + step) * 1000) / 1000);
+        var next = Math.round(((parseFloat(input.value) || 0) + step) * 1000) / 1000;
+        input.value = String(next);
+        if (error) error.hidden = true;
       });
       card.querySelector("[data-add]").addEventListener("click", function () {
-        var milli = qtyFromInput(input, product);
-        window.BoyarFreshCart.upsert(product, milli);
-        if (window.BoyarFresh) window.BoyarFresh.trackEvent("add_to_draft");
+        var parsed = normalizeQty(input.value, product);
+        if (!parsed.ok) {
+          if (error) {
+            error.hidden = false;
+            error.textContent = parsed.message;
+          }
+          input.value = String(parsed.value);
+          return;
+        }
+        if (error) error.hidden = true;
+        input.value = String(parsed.value);
+        window.BoyarFreshCart.add(product, parsed.milli);
+        if (live) {
+          live.textContent =
+            "Добавлено: " + product.name + ", " + parsed.value + " " + unitLabel(product);
+        }
         var btn = card.querySelector("[data-add]");
         var prev = btn.textContent;
         btn.textContent = "Добавлено";
         setTimeout(function () {
           btn.textContent = prev;
         }, 1200);
+        if (window.BoyarFresh) window.BoyarFresh.trackEvent("add_to_draft");
       });
     });
   }
@@ -176,6 +295,7 @@
     var root = $("catalog-pagination");
     if (!root) return;
     var pages = Math.max(1, Math.ceil(state.total / state.pageSize));
+    if (state.page > pages) state.page = pages;
     if (pages <= 1) {
       root.innerHTML = "";
       return;
@@ -184,7 +304,7 @@
       '<button type="button" class="btn btn--ghost btn--small" data-page-prev' +
       (state.page <= 1 ? " disabled" : "") +
       ">Назад</button>" +
-      '<span class="catalog-status">Стр. ' +
+      '<span class="catalog-status" id="catalog-page-label">Стр. ' +
       state.page +
       " из " +
       pages +
@@ -197,60 +317,72 @@
     if (prev) {
       prev.addEventListener("click", function () {
         state.page -= 1;
-        loadProducts();
+        syncUrl();
+        loadProducts({ scroll: true });
       });
     }
     if (next) {
       next.addEventListener("click", function () {
         state.page += 1;
-        loadProducts();
+        syncUrl();
+        loadProducts({ scroll: true });
       });
     }
   }
 
-  function escapeHtml(value) {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  function scrollToResults() {
+    var target = $("catalog-results") || $("product-grid");
+    if (!target) return;
+    var top = target.getBoundingClientRect().top + window.scrollY - 80;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    var heading = $("catalog-results-title");
+    if (heading) heading.focus({ preventScroll: true });
   }
 
-  async function loadProducts() {
+  async function loadProducts(options) {
+    options = options || {};
     var status = $("catalog-status");
+    var requestId = ++state.requestId;
     if (status) status.textContent = "Загрузка…";
     try {
       var data = await window.BoyarFreshAPI.getProducts({
-        q: state.q,
+        q: state.q || undefined,
         category: state.category || undefined,
         page: state.page,
         page_size: state.pageSize,
       });
-      state.total = data.total || (data.items ? data.items.length : 0);
-      var items = (data.items || []).map(function (item) {
-        if (!item.category_slug && item.category && item.category.slug) {
-          item.category_slug = item.category.slug;
-        }
-        return item;
-      });
+      if (requestId !== state.requestId) return;
+      state.total = data.total || 0;
+      var pages = Math.max(1, Math.ceil(state.total / state.pageSize) || 1);
+      if (state.page > pages) {
+        state.page = pages;
+        syncUrl();
+        return loadProducts(options);
+      }
+      var items = data.items || [];
       renderProducts(items);
       renderPagination();
       if (status) {
-        status.textContent = state.total
-          ? "Найдено позиций: " + state.total
-          : "Ничего не найдено";
+        if (!state.total) status.textContent = "Ничего не найдено";
+        else {
+          var from = (state.page - 1) * state.pageSize + 1;
+          var to = Math.min(state.page * state.pageSize, state.total);
+          status.textContent = "Показаны " + from + "–" + to + " из " + state.total;
+        }
       }
+      if (options.scroll) scrollToResults();
     } catch (err) {
+      if (requestId !== state.requestId) return;
       if (status) status.textContent = err.message || "Не удалось загрузить каталог";
       renderProducts([]);
+      var retry = $("catalog-retry");
+      if (retry) retry.hidden = false;
     }
   }
 
   async function init() {
     if (!$("product-grid") || !window.BoyarFreshAPI) return;
-    var params = new URLSearchParams(window.location.search);
-    state.category = params.get("category") || "";
-    state.q = params.get("q") || "";
+    readUrlState();
     var search = $("catalog-search");
     if (search) search.value = state.q;
 
@@ -265,7 +397,20 @@
     } catch (_) {
       state.categories = [];
     }
-    renderChips();
+
+    // drop invalid category silently
+    if (
+      state.category &&
+      !state.categories.some(function (cat) {
+        return cat.slug === state.category;
+      })
+    ) {
+      state.category = "";
+      state.page = 1;
+      syncUrl();
+    }
+
+    renderFilters();
 
     if (search) {
       var timer = null;
@@ -274,8 +419,20 @@
         timer = setTimeout(function () {
           state.q = search.value.trim();
           state.page = 1;
+          syncUrl();
           loadProducts();
         }, 250);
+      });
+    }
+
+    var select = $("category-select");
+    if (select) {
+      select.addEventListener("change", function () {
+        state.category = select.value || "";
+        state.page = 1;
+        renderFilters();
+        syncUrl();
+        loadProducts();
       });
     }
 
@@ -286,10 +443,33 @@
         state.category = "";
         state.page = 1;
         if (search) search.value = "";
-        renderChips();
+        renderFilters();
+        syncUrl();
         loadProducts();
       });
     }
+
+    var retry = $("catalog-retry");
+    if (retry) {
+      retry.addEventListener("click", function () {
+        retry.hidden = true;
+        loadProducts();
+      });
+    }
+
+    var emptyReset = $("catalog-empty-reset");
+    if (emptyReset) {
+      emptyReset.addEventListener("click", function () {
+        if (clearBtn) clearBtn.click();
+      });
+    }
+
+    window.addEventListener("popstate", function () {
+      readUrlState();
+      if (search) search.value = state.q;
+      renderFilters();
+      loadProducts();
+    });
 
     loadProducts();
   }

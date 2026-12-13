@@ -23,6 +23,8 @@
       root.innerHTML = "";
       if (empty) empty.hidden = false;
       if (summary) summary.hidden = true;
+      if ($("draft-count")) $("draft-count").textContent = "0";
+      if ($("draft-count-side")) $("draft-count-side").textContent = "0";
       return;
     }
     if (empty) empty.hidden = true;
