@@ -312,7 +312,28 @@
     categories: [],
     productsPage: 1,
     productsPageSize: 50,
+    categoryFilter: "",
+    viewMode: "table",
+    products: [],
   };
+
+  function openModal(id) {
+    var modal = $(id);
+    if (!modal) return;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal(id) {
+    var modal = $(id);
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    if (!$("admin-category-modal").classList.contains("is-open") && !$("admin-product-modal").classList.contains("is-open")) {
+      document.body.style.overflow = "";
+    }
+  }
 
   function rubToMinor(value) {
     if (value === "" || value == null) return null;
@@ -341,7 +362,6 @@
   }
 
   function fillCategorySelects() {
-    var filter = $("admin-product-category-filter");
     var productSelect = $("product-category");
     var options = catalogState.categories
       .map(function (cat) {
@@ -357,26 +377,180 @@
         );
       })
       .join("");
-    if (filter) {
-      var current = filter.value;
-      filter.innerHTML = '<option value="">Все категории</option>' +
-        catalogState.categories
-          .map(function (cat) {
-            return (
-              '<option value="' +
-              escapeHtml(cat.slug) +
-              '">' +
-              escapeHtml(cat.name) +
-              "</option>"
-            );
-          })
-          .join("");
-      filter.value = current;
-    }
     if (productSelect) {
       var selected = productSelect.value;
       productSelect.innerHTML = options || '<option value="">Нет категорий</option>';
       if (selected) productSelect.value = selected;
+    }
+    var hiddenFilter = $("admin-product-category-filter");
+    if (hiddenFilter) hiddenFilter.value = catalogState.categoryFilter || "";
+  }
+
+  function renderCategoryTags() {
+    var root = $("admin-category-tags");
+    if (!root) return;
+    var html =
+      '<button type="button" class="chip' +
+      (!catalogState.categoryFilter ? " is-active" : "") +
+      '" data-filter-category="" aria-pressed="' +
+      (!catalogState.categoryFilter ? "true" : "false") +
+      '">Все</button>';
+    catalogState.categories.forEach(function (cat) {
+      var active = catalogState.categoryFilter === cat.slug;
+      html +=
+        '<button type="button" class="chip admin-cat-chip' +
+        (active ? " is-active" : "") +
+        (cat.is_active ? "" : " is-inactive") +
+        '" data-filter-category="' +
+        escapeHtml(cat.slug) +
+        '" data-edit-category="' +
+        cat.id +
+        '" aria-pressed="' +
+        (active ? "true" : "false") +
+        '" title="Нажмите, чтобы изменить">' +
+        escapeHtml(cat.name) +
+        "</button>";
+    });
+    root.innerHTML = html;
+    root.querySelectorAll("[data-edit-category]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openCategoryEditor(Number(btn.getAttribute("data-edit-category")));
+      });
+    });
+    var allBtn = root.querySelector('[data-filter-category=""]');
+    if (allBtn) {
+      allBtn.addEventListener("click", function () {
+        catalogState.categoryFilter = "";
+        catalogState.productsPage = 1;
+        fillCategorySelects();
+        renderCategoryTags();
+        loadProducts();
+      });
+    }
+  }
+
+  function openCategoryEditor(id) {
+    var cat = catalogState.categories.find(function (row) {
+      return Number(row.id) === Number(id);
+    });
+    if (!cat) return;
+    resetCategoryForm();
+    $("category-id").value = String(cat.id);
+    $("category-name").value = cat.name || "";
+    $("category-slug").value = cat.slug || "";
+    $("category-sort").value = String(cat.sort_order || 0);
+    $("category-active").checked = Boolean(cat.is_active);
+    $("admin-category-form-title").textContent = "Категория · " + cat.name;
+    catalogState.categoryFilter = cat.slug;
+    catalogState.productsPage = 1;
+    fillCategorySelects();
+    renderCategoryTags();
+    loadProducts();
+    openModal("admin-category-modal");
+    $("category-name").focus();
+  }
+
+  function setViewMode(mode) {
+    catalogState.viewMode = mode === "cards" ? "cards" : "table";
+    var tableWrap = $("admin-products-table-wrap");
+    var cards = $("admin-products-cards");
+    if (tableWrap) tableWrap.hidden = catalogState.viewMode !== "table";
+    if (cards) cards.hidden = catalogState.viewMode !== "cards";
+    document.querySelectorAll("[data-view-mode]").forEach(function (btn) {
+      var active = btn.getAttribute("data-view-mode") === catalogState.viewMode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    renderProductsView();
+  }
+
+  function bindProductEditButtons(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-edit-product]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openProduct(Number(btn.getAttribute("data-edit-product")));
+      });
+    });
+  }
+
+  function renderProductsView() {
+    var items = catalogState.products || [];
+    var body = $("admin-products-body");
+    var cards = $("admin-products-cards");
+    if (catalogState.viewMode === "table" && body) {
+      body.innerHTML = items
+        .map(function (p) {
+          var thumb = p.image_path
+            ? '<img src="' +
+              escapeHtml(p.image_path) +
+              '" alt="" width="48" height="36" style="width:48px;height:36px;object-fit:contain;background:#f3f5ef;border-radius:6px">'
+            : "—";
+          return (
+            "<tr>" +
+            "<td>" +
+            thumb +
+            "</td>" +
+            "<td>" +
+            escapeHtml(p.sku) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(p.name) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(p.category_name || "—") +
+            "</td>" +
+            "<td>" +
+            escapeHtml(p.unit || "—") +
+            "</td>" +
+            "<td>" +
+            (p.is_active ? "да" : "нет") +
+            "</td>" +
+            '<td><button type="button" class="btn btn--ghost btn--small" data-edit-product="' +
+            p.id +
+            '">Изменить</button></td>' +
+            "</tr>"
+          );
+        })
+        .join("") || "<tr><td colspan='7'>Пусто</td></tr>";
+      bindProductEditButtons(body);
+    }
+    if (catalogState.viewMode === "cards" && cards) {
+      cards.innerHTML = items
+        .map(function (p) {
+          var media = p.image_path
+            ? '<img src="' +
+              escapeHtml(p.image_path) +
+              '" alt="' +
+              escapeHtml(p.image_alt || p.name) +
+              '" width="800" height="600" loading="lazy">'
+            : '<span class="catalog-status">Нет фото</span>';
+          return (
+            '<article class="admin-product-card">' +
+            '<div class="admin-product-card__media">' +
+            media +
+            "</div>" +
+            "<div>" +
+            '<div class="admin-product-card__sku">' +
+            escapeHtml(p.sku) +
+            "</div>" +
+            '<h3 class="admin-product-card__title">' +
+            escapeHtml(p.name) +
+            "</h3>" +
+            '<p class="admin-product-card__meta">' +
+            escapeHtml(p.category_name || "—") +
+            " · " +
+            escapeHtml(p.unit || "ед. не задана") +
+            " · " +
+            (p.is_active ? "активен" : "выключен") +
+            "</p>" +
+            '<button type="button" class="btn btn--secondary btn--small" data-edit-product="' +
+            p.id +
+            '">Изменить</button>' +
+            "</div></article>"
+          );
+        })
+        .join("") || '<p class="catalog-status">Пусто</p>';
+      bindProductEditButtons(cards);
     }
   }
 
@@ -428,63 +602,21 @@
   }
 
   async function loadCategories() {
-    var body = $("admin-categories-body");
-    body.innerHTML = "<tr><td colspan='5'>Загрузка…</td></tr>";
+    var root = $("admin-category-tags");
+    if (root) root.innerHTML = '<span class="catalog-status">Загрузка категорий…</span>';
     try {
       var data = await window.BoyarFreshAPI.admin.listCategories();
       catalogState.categories = data.items || data || [];
       fillCategorySelects();
-      if (!catalogState.categories.length) {
-        body.innerHTML = "<tr><td colspan='5'>Категорий пока нет</td></tr>";
-        return;
-      }
-      body.innerHTML = catalogState.categories
-        .map(function (cat) {
-          return (
-            "<tr>" +
-            "<td>" +
-            escapeHtml(cat.name) +
-            "</td>" +
-            "<td>" +
-            escapeHtml(cat.slug) +
-            "</td>" +
-            "<td>" +
-            cat.sort_order +
-            "</td>" +
-            "<td>" +
-            (cat.is_active ? "да" : "нет") +
-            "</td>" +
-            '<td><button type="button" class="btn btn--ghost btn--small" data-edit-category="' +
-            cat.id +
-            '">Изменить</button></td>' +
-            "</tr>"
-          );
-        })
-        .join("");
-      body.querySelectorAll("[data-edit-category]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var cat = catalogState.categories.find(function (row) {
-            return String(row.id) === btn.getAttribute("data-edit-category");
-          });
-          if (!cat) return;
-          $("admin-category-form").hidden = false;
-          $("category-id").value = String(cat.id);
-          $("category-name").value = cat.name || "";
-          $("category-slug").value = cat.slug || "";
-          $("category-sort").value = String(cat.sort_order || 0);
-          $("category-active").checked = Boolean(cat.is_active);
-          $("admin-category-form-title").textContent = "Категория · " + cat.name;
-          $("admin-category-status").hidden = true;
-          $("admin-category-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-      });
+      renderCategoryTags();
     } catch (err) {
-      body.innerHTML = "<tr><td colspan='5'>" + escapeHtml(err.message) + "</td></tr>";
+      if (root) root.innerHTML = '<span class="form__error">' + escapeHtml(err.message) + "</span>";
     }
   }
 
   async function openProduct(id) {
-    $("admin-product-form").hidden = false;
+    resetProductForm();
+    openModal("admin-product-modal");
     setStatus($("admin-product-status"), true, "Загрузка…");
     try {
       var product = await window.BoyarFreshAPI.admin.getProduct(id);
@@ -509,7 +641,7 @@
       renderProductPreview(product.image_path);
       $("admin-product-form-title").textContent = "Товар · " + product.sku;
       $("admin-product-status").hidden = true;
-      $("admin-product-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      $("product-name").focus();
     } catch (err) {
       setStatus($("admin-product-status"), false, err.message);
     }
@@ -542,19 +674,21 @@
 
   async function loadProducts() {
     var body = $("admin-products-body");
+    var cards = $("admin-products-cards");
     var meta = $("admin-products-meta");
     var pager = $("admin-products-pagination");
-    body.innerHTML = "<tr><td colspan='7'>Загрузка…</td></tr>";
+    if (body) body.innerHTML = "<tr><td colspan='7'>Загрузка…</td></tr>";
+    if (cards) cards.innerHTML = '<p class="catalog-status">Загрузка…</p>';
     try {
       var q = $("admin-product-q").value.trim();
-      var category = $("admin-product-category-filter").value;
+      var category = catalogState.categoryFilter || "";
       var data = await window.BoyarFreshAPI.admin.listProducts({
         q: q || undefined,
         category: category || undefined,
         page: catalogState.productsPage,
         page_size: catalogState.productsPageSize,
       });
-      var items = data.items || [];
+      catalogState.products = data.items || [];
       var total = data.total || 0;
       var pages = Math.max(1, Math.ceil(total / catalogState.productsPageSize));
       if (catalogState.productsPage > pages) {
@@ -571,45 +705,7 @@
             total
           : "Ничего не найдено";
       }
-      body.innerHTML = items
-        .map(function (p) {
-          var thumb = p.image_path
-            ? '<img src="' +
-              escapeHtml(p.image_path) +
-              '" alt="" width="48" height="36" style="width:48px;height:36px;object-fit:contain;background:#f3f5ef;border-radius:6px">'
-            : "—";
-          return (
-            "<tr>" +
-            "<td>" +
-            thumb +
-            "</td>" +
-            "<td>" +
-            escapeHtml(p.sku) +
-            "</td>" +
-            "<td>" +
-            escapeHtml(p.name) +
-            "</td>" +
-            "<td>" +
-            escapeHtml(p.category_name || "—") +
-            "</td>" +
-            "<td>" +
-            escapeHtml(p.unit || "—") +
-            "</td>" +
-            "<td>" +
-            (p.is_active ? "да" : "нет") +
-            "</td>" +
-            '<td><button type="button" class="btn btn--ghost btn--small" data-edit-product="' +
-            p.id +
-            '">Изменить</button></td>' +
-            "</tr>"
-          );
-        })
-        .join("") || "<tr><td colspan='7'>Пусто</td></tr>";
-      body.querySelectorAll("[data-edit-product]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          openProduct(Number(btn.getAttribute("data-edit-product")));
-        });
-      });
+      renderProductsView();
       if (pager) {
         if (pages <= 1) {
           pager.innerHTML = "";
@@ -643,7 +739,9 @@
         }
       }
     } catch (err) {
-      body.innerHTML = "<tr><td colspan='7'>" + escapeHtml(err.message) + "</td></tr>";
+      catalogState.products = [];
+      if (body) body.innerHTML = "<tr><td colspan='7'>" + escapeHtml(err.message) + "</td></tr>";
+      if (cards) cards.innerHTML = '<p class="form__error">' + escapeHtml(err.message) + "</p>";
     }
   }
 
@@ -728,19 +826,28 @@
       catalogState.productsPage = 1;
       loadProducts();
     });
-    $("admin-product-category-filter").addEventListener("change", function () {
-      catalogState.productsPage = 1;
-      loadProducts();
+
+    document.querySelectorAll("[data-view-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setViewMode(btn.getAttribute("data-view-mode"));
+      });
     });
+    setViewMode(catalogState.viewMode);
 
     $("admin-category-new").addEventListener("click", function () {
       resetCategoryForm();
-      $("admin-category-form").hidden = false;
+      openModal("admin-category-modal");
       $("category-name").focus();
     });
     $("admin-category-cancel").addEventListener("click", function () {
-      $("admin-category-form").hidden = true;
+      closeModal("admin-category-modal");
       resetCategoryForm();
+    });
+    $("admin-category-modal").addEventListener("click", function (event) {
+      if (event.target === $("admin-category-modal")) {
+        closeModal("admin-category-modal");
+        resetCategoryForm();
+      }
     });
     $("admin-category-form").addEventListener("submit", async function (event) {
       event.preventDefault();
@@ -753,14 +860,19 @@
       };
       try {
         var id = $("category-id").value;
+        var saved;
         if (id) {
-          await window.BoyarFreshAPI.admin.patchCategory(Number(id), payload);
+          saved = await window.BoyarFreshAPI.admin.patchCategory(Number(id), payload);
         } else {
-          await window.BoyarFreshAPI.admin.createCategory(payload);
+          saved = await window.BoyarFreshAPI.admin.createCategory(payload);
         }
+        catalogState.categoryFilter = saved.slug;
         setStatus(status, true, "Сохранено");
         await loadCategories();
-        loadProducts();
+        catalogState.productsPage = 1;
+        await loadProducts();
+        closeModal("admin-category-modal");
+        resetCategoryForm();
       } catch (err) {
         setStatus(status, false, err.message);
       }
@@ -768,12 +880,18 @@
 
     $("admin-product-new").addEventListener("click", function () {
       resetProductForm();
-      $("admin-product-form").hidden = false;
+      openModal("admin-product-modal");
       $("product-sku").focus();
     });
     $("admin-product-cancel").addEventListener("click", function () {
-      $("admin-product-form").hidden = true;
+      closeModal("admin-product-modal");
       resetProductForm();
+    });
+    $("admin-product-modal").addEventListener("click", function (event) {
+      if (event.target === $("admin-product-modal")) {
+        closeModal("admin-product-modal");
+        resetProductForm();
+      }
     });
     $("admin-product-form").addEventListener("submit", async function (event) {
       event.preventDefault();
@@ -801,13 +919,22 @@
           saved = await window.BoyarFreshAPI.admin.uploadProductImage(saved.id, file);
         }
         setStatus(status, true, "Сохранено · " + saved.sku);
-        $("product-id").value = String(saved.id);
-        $("product-image-file").value = "";
-        renderProductPreview(saved.image_path);
-        $("admin-product-form-title").textContent = "Товар · " + saved.sku;
         await loadProducts();
+        closeModal("admin-product-modal");
+        resetProductForm();
       } catch (err) {
         setStatus(status, false, err.message);
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      if ($("admin-product-modal").classList.contains("is-open")) {
+        closeModal("admin-product-modal");
+        resetProductForm();
+      } else if ($("admin-category-modal").classList.contains("is-open")) {
+        closeModal("admin-category-modal");
+        resetCategoryForm();
       }
     });
 
