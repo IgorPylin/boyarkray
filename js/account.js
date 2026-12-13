@@ -271,8 +271,9 @@
         }
       });
     }
-    var logoutBtn = $("logout-btn");
-    if (logoutBtn) {
+    function bindLogout(id) {
+      var logoutBtn = $(id);
+      if (!logoutBtn) return;
       logoutBtn.addEventListener("click", async function () {
         try {
           await window.BoyarFreshAPI.logout();
@@ -280,6 +281,8 @@
         location.reload();
       });
     }
+    bindLogout("logout-btn");
+    bindLogout("logout-btn-admin");
   }
 
   document.addEventListener("DOMContentLoaded", async function () {
@@ -291,9 +294,22 @@
       });
     });
     try {
-      await window.BoyarFreshAPI.me();
+      var user = await window.BoyarFreshAPI.me();
+      if (user.role === "admin") {
+        $("account-guest").hidden = true;
+        $("account-user").hidden = true;
+        var adminGate = $("account-admin-gate");
+        if (adminGate) adminGate.hidden = false;
+        document.querySelectorAll("[data-user-label]").forEach(function (el) {
+          el.textContent = user.contact_name || user.email || "администратор";
+        });
+        return;
+      }
       $("account-guest").hidden = true;
       $("account-user").hidden = false;
+      document.querySelectorAll("[data-user-label]").forEach(function (el) {
+        el.textContent = user.contact_name || user.email || "клиент";
+      });
       showPanel("orders");
       loadOrders();
       loadRecurring();
@@ -303,6 +319,8 @@
     } catch (_) {
       $("account-guest").hidden = false;
       $("account-user").hidden = true;
+      var adminGate = $("account-admin-gate");
+      if (adminGate) adminGate.hidden = true;
     }
   });
 })();

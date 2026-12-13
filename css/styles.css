@@ -1160,14 +1160,29 @@ textarea {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.95rem;
+  display: table;
+}
+
+.data-table thead {
+  display: table-header-group;
+}
+
+.data-table tbody {
+  display: table-row-group;
+}
+
+.data-table tr {
+  display: table-row;
 }
 
 .data-table th,
 .data-table td {
+  display: table-cell;
   padding: 0.85rem 1rem;
   text-align: left;
   border-bottom: 1px solid var(--color-border);
   vertical-align: top;
+  white-space: nowrap;
 }
 
 .data-table th {
