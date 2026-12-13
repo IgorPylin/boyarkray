@@ -162,6 +162,8 @@
     if (!modal) return;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
     state.detailProduct = null;
   }
 
@@ -297,6 +299,8 @@
 
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
     root.innerHTML = '<p class="catalog-status" style="padding:2rem">Загрузка…</p>';
 
     try {

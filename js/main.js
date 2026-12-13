@@ -214,7 +214,11 @@
           if (user.email && form.email) form.email.value = user.email;
           if (user.contact_name && form.name) form.name.value = user.contact_name;
           if (user.company && form.company) form.company.value = user.company;
-          if (user.phone && form.phone) form.phone.value = user.phone;
+          if (user.phone && form.phone) {
+            form.phone.value = window.BoyarFreshPhone
+              ? window.BoyarFreshPhone.format(user.phone)
+              : user.phone;
+          }
         })
         .catch(function () {});
     }
@@ -279,7 +283,7 @@
       '<label class="form__field"><span class="form__label">Название компании</span>' +
       '<input class="form__input" id="auth-register-company" type="text" autocomplete="organization" placeholder="ООО «Кафе Центр»"></label>' +
       '<label class="form__field"><span class="form__label">Телефон</span>' +
-      '<input class="form__input" id="auth-register-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 999 123-45-67"></label>' +
+      '<input class="form__input" id="auth-register-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (999) 123-45-67"></label>' +
       '<label class="form__field"><span class="form__label">Электронная почта *</span>' +
       '<input class="form__input" id="auth-register-email" type="email" required autocomplete="email" inputmode="email" placeholder="zakaz@cafe.ru"></label>' +
       '<label class="form__field"><span class="form__label">Пароль *</span>' +
@@ -326,7 +330,9 @@
       "</form>" +
       "</div></div>";
     document.body.appendChild(wrap.firstElementChild);
-    return document.getElementById("auth-modal");
+    var created = document.getElementById("auth-modal");
+    if (window.BoyarFreshPhone) window.BoyarFreshPhone.bindAll(created);
+    return created;
   }
 
   function authCopy(tab) {

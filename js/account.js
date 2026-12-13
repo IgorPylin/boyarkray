@@ -200,7 +200,11 @@
       $("profile-email").value = user.email || "";
       $("profile-name").value = user.contact_name || "";
       $("profile-company").value = user.company || "";
-      $("profile-phone").value = user.phone || "";
+      $("profile-phone").value = user.phone
+        ? window.BoyarFreshPhone
+          ? window.BoyarFreshPhone.format(user.phone)
+          : user.phone
+        : "";
       $("profile-address").value = user.default_address || "";
       $("profile-inn").value = user.inn || "";
     } catch (_) {}

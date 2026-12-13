@@ -71,7 +71,7 @@
           <form class="form" id="order-form">
             <label class="form__field"><span class="form__label">Компания *</span><input class="form__input" id="company" required placeholder="ООО «Кафе Центр»" autocomplete="organization"></label>
             <label class="form__field"><span class="form__label">Контактное имя *</span><input class="form__input" id="contact_name" required placeholder="Иван Иванов" autocomplete="name"></label>
-            <label class="form__field"><span class="form__label">Телефон *</span><input class="form__input" id="phone" type="tel" required placeholder="+7 999 123-45-67" autocomplete="tel"></label>
+            <label class="form__field"><span class="form__label">Телефон *</span><input class="form__input" id="phone" type="tel" required placeholder="+7 (999) 123-45-67" autocomplete="tel"></label>
             <label class="form__field"><span class="form__label">Email *</span><input class="form__input" id="email" type="email" required autocomplete="email" placeholder="zakaz@cafe.ru"><span class="form__hint">Для нового email создадим кабинет и покажем пароль один раз</span></label>
             <label class="form__field"><span class="form__label">Адрес доставки *</span><textarea class="form__textarea" id="address" required placeholder="Москва, ул. Примерная, 10, склад 2"></textarea></label>
             <label class="form__field"><span class="form__label">Желаемая дата *</span><input class="form__input" id="requested_delivery_date" type="date" required></label>
@@ -118,7 +118,7 @@
         <label class="form__field"><span class="form__label">Email *</span><input class="form__input" type="email" name="email" required placeholder="zakaz@cafe.ru" autocomplete="email"></label>
         <label class="form__field"><span class="form__label">Имя</span><input class="form__input" type="text" name="name" placeholder="Иван Иванов" autocomplete="name"></label>
         <label class="form__field"><span class="form__label">Компания</span><input class="form__input" type="text" name="company" placeholder="ООО «Кафе Центр»" autocomplete="organization"></label>
-        <label class="form__field"><span class="form__label">Телефон</span><input class="form__input" type="tel" name="phone" placeholder="+7 999 123-45-67" autocomplete="tel"></label>
+        <label class="form__field"><span class="form__label">Телефон</span><input class="form__input" type="tel" name="phone" placeholder="+7 (999) 123-45-67" autocomplete="tel"></label>
         <label class="form__check"><input type="checkbox" name="consent" required><span>Согласен на обработку персональных данных</span></label>
         <button type="submit" class="btn btn--primary btn--block">Отправить</button>
         <div id="price-request-status" hidden></div>
@@ -128,6 +128,7 @@
 
   <script src="/js/api.js" defer></script>
   <script src="/js/cart.js" defer></script>
+  <script src="/js/phone.js" defer></script>
   <script src="/js/main.js" defer></script>
   <script src="/js/order.js" defer></script>
   <script>

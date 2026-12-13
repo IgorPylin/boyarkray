@@ -185,7 +185,11 @@
       }
       if ($("company") && user.company) $("company").value = user.company;
       if ($("contact_name") && user.contact_name) $("contact_name").value = user.contact_name;
-      if ($("phone") && user.phone) $("phone").value = user.phone;
+      if ($("phone") && user.phone) {
+        $("phone").value = window.BoyarFreshPhone
+          ? window.BoyarFreshPhone.format(user.phone)
+          : user.phone;
+      }
       if ($("email") && user.email) {
         $("email").value = user.email;
         $("email").readOnly = true;
