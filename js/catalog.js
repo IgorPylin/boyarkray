@@ -213,13 +213,23 @@
     });
   }
 
+  function productDescription(product) {
+    var desc = (product.description || "").trim();
+    if (desc) return desc;
+    var parts = [product.name];
+    if (product.category_name) parts.push("категория «" + product.category_name + "»");
+    if (product.unit) parts.push("заказ в единицах: " + product.unit);
+    parts.push("цену уточним в коммерческом предложении");
+    return parts.join(" · ") + ".";
+  }
+
   function renderProductDetail(product) {
     var root = $("product-detail-root");
     if (!root || !product) return;
     var canOrder = Boolean(product.unit);
     var step = qtyStep(product);
     var min = qtyMin(product);
-    var desc = (product.description || "").trim();
+    var desc = productDescription(product);
     var statusBadge =
       product.image_status === "placeholder"
         ? '<span class="product-card__badge">' + PLACEHOLDER_LABEL + "</span>"
@@ -252,12 +262,17 @@
       escapeHtml(unitLabel(product)) +
       "</span>" +
       "</div>" +
+      '<p class="product-detail__desc">' +
+      escapeHtml(desc) +
+      "</p>" +
       '<p class="product-detail__price">' +
       priceLabel(product) +
       "</p>" +
-      (desc ? '<p class="product-detail__desc">' + escapeHtml(desc) + "</p>" : "") +
       (canOrder
         ? '<div class="product-detail__actions">' +
+          '<div class="product-detail__order-row">' +
+          '<label class="product-detail__qty">' +
+          '<span class="product-detail__qty-label">Количество</span>' +
           '<div class="qty-input" data-detail-qty>' +
           '<button type="button" data-qty-dec aria-label="Уменьшить количество">−</button>' +
           '<input type="number" min="' +
@@ -266,10 +281,13 @@
           step +
           '" value="' +
           min +
-          '" aria-label="Количество">' +
+          '" aria-label="Количество, ' +
+          escapeHtml(unitLabel(product)) +
+          '">' +
           '<button type="button" data-qty-inc aria-label="Увеличить количество">+</button>' +
+          "</div></label>" +
+          '<button type="button" class="btn btn--primary product-detail__add" data-detail-add>В заявку</button>' +
           "</div>" +
-          '<button type="button" class="btn btn--primary" data-detail-add>В заявку</button>' +
           '<p class="product-detail__hint">Минимум ' +
           min +
           " " +
