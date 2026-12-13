@@ -23,9 +23,9 @@ from app.security import (
     hash_password,
     hash_token,
     new_token,
-    set_session_cookies,
     verify_password,
 )
+from app.services.accounts import open_session
 from app.services.email import notify_reset, notify_verify
 from app.services.seed import normalize_email
 from app.services.users import consume_token, issue_token, revoke_all_sessions, serialize_user
@@ -39,18 +39,8 @@ NEUTRAL_RESET = (
 
 
 def _open_session(db: Db, user: User, response: Response) -> dict:
-    settings = get_settings()
-    raw = new_token()
-    csrf = new_token()
-    db.add(
-        AuthSession(
-            user_id=user.id,
-            token_hash=hash_token(raw),
-            expires_at=utcnow() + timedelta(hours=settings.session_ttl_hours),
-        )
-    )
-    set_session_cookies(response, raw, csrf)
-    return {"user": serialize_user(user), "csrf_token": csrf}
+    session = open_session(db, user, response)
+    return {"user": serialize_user(user), "csrf_token": session["csrf_token"]}
 
 
 @router.post("/register", status_code=201)

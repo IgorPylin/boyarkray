@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 
-from app.deps import Db, IdempotencyKeyHeader, VerifiedCustomer
+from app.deps import Db, IdempotencyKeyHeader, OptionalUser, VerifiedCustomer
 from app.schemas.customer import EstimateIn, OrderCreate
+from app.services.accounts import ensure_customer_account, open_session
 from app.services.orders import (
     create_order,
     customer_order,
@@ -10,7 +11,6 @@ from app.services.orders import (
     list_customer_orders,
     serialize_order,
 )
-
 router = APIRouter(prefix="/orders", tags=["orders"])
 
 
@@ -20,18 +20,65 @@ def estimate(body: EstimateIn, db: Db):
 
 
 @router.post("")
-def create(body: OrderCreate, db: Db, user: VerifiedCustomer, idempotency_key: IdempotencyKeyHeader):
+def create(
+    body: OrderCreate,
+    response: Response,
+    db: Db,
+    user: OptionalUser,
+    idempotency_key: IdempotencyKeyHeader,
+):
+    account_payload = None
+
+    if user is not None and user.role == "admin":
+        raise HTTPException(status_code=403, detail="Администратор не может отправлять клиентские заявки здесь")
+
+    if user is not None and user.role == "customer":
+        if not user.is_active:
+            raise HTTPException(status_code=403, detail="Учётная запись отключена")
+        if user.email_verified_at is None:
+            raise HTTPException(status_code=403, detail="Подтвердите адрес электронной почты")
+        customer = user
+    else:
+        if not body.email:
+            raise HTTPException(status_code=400, detail="Укажите email для заявки и доступа в кабинет")
+        customer, plain_password = ensure_customer_account(
+            db,
+            str(body.email),
+            contact_name=body.contact_name,
+            company=body.company,
+            phone=body.phone,
+        )
+        if customer.role != "customer" or not customer.is_active:
+            raise HTTPException(
+                status_code=409,
+                detail="Этот email уже занят служебной учётной записью. Укажите другой email.",
+            )
+        if plain_password is None:
+            raise HTTPException(
+                status_code=401,
+                detail="Аккаунт с этим email уже есть. Войдите в кабинет, чтобы отправить заявку.",
+            )
+        open_session(db, customer, response)
+        account_payload = {
+            "created": True,
+            "email": customer.email_normalized,
+            "password": plain_password,
+        }
+
     order, created = create_order(
         db,
-        customer=user,
-        actor=user,
+        customer=customer,
+        actor=customer,
         source="web",
         payload=body,
         idempotency_key=idempotency_key,
     )
+    content = serialize_order(order, admin=False)
+    if account_payload:
+        content["account"] = account_payload
     return JSONResponse(
         status_code=201 if created else 200,
-        content=serialize_order(order, admin=False),
+        content=content,
     )
 
 

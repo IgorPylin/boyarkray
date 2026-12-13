@@ -998,6 +998,17 @@
         showPanel(tab.getAttribute("data-tab"));
       });
     });
+    var logoutBtn = $("admin-logout-btn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", async function () {
+        try {
+          await window.BoyarFreshAPI.warmCsrf();
+          await window.BoyarFreshAPI.logout();
+        } catch (_) {}
+        location.href = "/account/";
+      });
+    }
+
     showPanel("home");
     loadSummary();
     loadOrders();

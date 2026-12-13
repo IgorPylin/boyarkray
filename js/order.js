@@ -146,19 +146,47 @@
     block.hidden = !(type && type.value === "weekly");
   }
 
+  function accountCredentialsHtml(account) {
+    if (!account || !account.created || !account.email || !account.password) return "";
+    return (
+      '<div class="alert alert--info" style="margin-top:0.85rem">' +
+      "<p><strong>Создан кабинет для отслеживания заявки.</strong> Сохраните данные для входа — пароль показывается один раз:</p>" +
+      "<p>Email: <code>" +
+      escapeHtml(account.email) +
+      "</code><br>Пароль: <code>" +
+      escapeHtml(account.password) +
+      "</code></p>" +
+      '<p><a href="/account/">Открыть личный кабинет</a></p>' +
+      "</div>"
+    );
+  }
+
   async function prefillProfile() {
     try {
       var user = await window.BoyarFreshAPI.me();
+      if (user.role === "admin") {
+        if ($("auth-needed")) {
+          $("auth-needed").hidden = false;
+          $("auth-needed").innerHTML =
+            "Вы вошли как администратор. Для клиентской заявки выйдите и оформите её от имени клиента.";
+        }
+        if ($("order-form")) $("order-form").hidden = true;
+        return;
+      }
       if ($("company") && user.company) $("company").value = user.company;
       if ($("contact_name") && user.contact_name) $("contact_name").value = user.contact_name;
       if ($("phone") && user.phone) $("phone").value = user.phone;
-      if ($("email") && user.email) $("email").value = user.email;
+      if ($("email") && user.email) {
+        $("email").value = user.email;
+        $("email").readOnly = true;
+      }
       if ($("address") && user.default_address) $("address").value = user.default_address;
-      $("auth-needed").hidden = true;
-      $("order-form").hidden = false;
+      if ($("auth-needed")) $("auth-needed").hidden = true;
+      if ($("order-form")) $("order-form").hidden = false;
     } catch (_) {
-      $("auth-needed").hidden = false;
-      $("order-form").hidden = true;
+      if ($("auth-needed")) $("auth-needed").hidden = true;
+      if ($("order-form")) $("order-form").hidden = false;
+      if ($("email")) $("email").readOnly = false;
     }
   }
 
@@ -189,6 +217,7 @@
       company: $("company").value.trim(),
       contact_name: $("contact_name").value.trim(),
       phone: $("phone").value.trim(),
+      email: $("email").value.trim() || null,
       address: $("address").value.trim(),
       requested_delivery_date: $("requested_delivery_date").value,
       requested_window: $("requested_window").value.trim() || null,
@@ -229,13 +258,20 @@
       status.innerHTML =
         "Заявка <strong>" +
         escapeHtml(order.number) +
-        "</strong> создана со статусом «Новый». " +
-        '<a href="/account/">Перейти в личный кабинет</a>';
+        "</strong> создана со статусом «Новый»." +
+        accountCredentialsHtml(order.account) +
+        (order.account
+          ? ""
+          : ' <a href="/account/">Перейти в личный кабинет</a>');
+      if ($("auth-needed")) $("auth-needed").hidden = true;
       if (window.BoyarFresh) window.BoyarFresh.trackEvent("submit_order");
     } catch (err) {
       status.hidden = false;
       status.className = "form__error";
       status.textContent = err.message || "Не удалось отправить заявку";
+      if (err.status === 401 && $("auth-needed")) {
+        $("auth-needed").hidden = false;
+      }
     }
   }
 

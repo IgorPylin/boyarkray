@@ -87,7 +87,26 @@ def test_price_request_and_auth(client, monkeypatch):
         },
     )
     assert created.status_code == 201, created.text
-    request_id = created.json()["id"]
+    body = created.json()
+    request_id = body["id"]
+    assert body["account"]["created"] is True
+    assert body["account"]["email"] == "buyer@example.com"
+    assert len(body["account"]["password"]) >= 8
+    buyer_password = body["account"]["password"]
+    buyer_csrf = login(client, "buyer@example.com", buyer_password)
+    assert client.post("/api/v1/auth/logout", headers=auth(buyer_csrf)).status_code == 200
+
+    again = client.post(
+        "/api/v1/price-requests",
+        json={
+            "email": "buyer@example.com",
+            "name": "Анна",
+            "company": "Кафе",
+            "consent": True,
+        },
+    )
+    assert again.status_code == 201, again.text
+    assert "account" not in again.json()
 
     admin = login(client, "admin@example.com", "Adminpass123")
     listing = client.get("/api/v1/admin/price-requests", params={"state": "new"})
@@ -166,6 +185,37 @@ def test_price_request_and_auth(client, monkeypatch):
     logged_out = client.post("/api/v1/auth/logout", headers=auth(login(client, email, "Customer456")))
     assert logged_out.status_code == 200
     assert client.get("/api/v1/me").status_code == 401
+
+
+def test_guest_order_auto_registers(client):
+    product = client.get("/api/v1/products", params={"q": "Бананы", "page_size": 10}).json()["items"][0]
+    email = f"guest-{uuid.uuid4().hex[:8]}@example.com"
+    payload = {
+        "items": [{"product_id": product["id"], "quantity_milli": 1000}],
+        "company": "Кафе Гость",
+        "contact_name": "Гость",
+        "phone": "+79991234567",
+        "email": email,
+        "address": "Москва, тестовый адрес",
+        "requested_delivery_date": (moscow_today() + timedelta(days=2)).isoformat(),
+    }
+    key = f"guest-{uuid.uuid4().hex}"
+    created = client.post("/api/v1/orders", headers={"Idempotency-Key": key}, json=payload)
+    assert created.status_code == 201, created.text
+    body = created.json()
+    assert body["account"]["created"] is True
+    assert body["account"]["email"] == email
+    password = body["account"]["password"]
+    assert client.get("/api/v1/auth/me").json()["email"] == email
+
+    csrf = login(client, email, password)
+    client.post("/api/v1/auth/logout", headers=auth(csrf))
+    denied = client.post(
+        "/api/v1/orders",
+        headers={"Idempotency-Key": f"guest-{uuid.uuid4().hex}"},
+        json=payload,
+    )
+    assert denied.status_code == 401
 
 
 def test_order_quote_and_prices(client):

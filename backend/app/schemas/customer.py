@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from app.schemas.common import strip_or_none, validate_inn, validate_phone
 from app.utils import moscow_today
@@ -46,6 +46,7 @@ class OrderCreate(BaseModel):
     company: str = Field(min_length=1, max_length=300)
     contact_name: str = Field(min_length=1, max_length=200)
     phone: str = Field(min_length=1, max_length=32)
+    email: EmailStr | None = None
     address: str = Field(min_length=1, max_length=2000)
     requested_delivery_date: date
     requested_window: str | None = Field(default=None, max_length=80)

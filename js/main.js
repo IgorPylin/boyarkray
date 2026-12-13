@@ -168,13 +168,33 @@
       };
       try {
         await window.BoyarFreshAPI.warmCsrf();
-        await window.BoyarFreshAPI.createPriceRequest(payload);
+        var result = await window.BoyarFreshAPI.createPriceRequest(payload);
         form.reset();
         if (status) {
           status.hidden = false;
           status.className = "form__success";
-          status.textContent =
+          var message =
             "Запрос принят. Мы отправим актуальный прайс после обработки заявки.";
+          if (result && result.account && result.account.created) {
+            message +=
+              " Создан кабинет — сохраните данные для входа (пароль показывается один раз): email " +
+              result.account.email +
+              ", пароль " +
+              result.account.password +
+              ".";
+            status.innerHTML =
+              "Запрос принят. Мы отправим актуальный прайс после обработки заявки." +
+              '<div class="alert alert--info" style="margin-top:0.75rem">' +
+              "<p><strong>Создан кабинет.</strong> Сохраните данные для входа — пароль показывается один раз:</p>" +
+              "<p>Email: <code>" +
+              String(result.account.email || "").replace(/</g, "&lt;") +
+              "</code><br>Пароль: <code>" +
+              String(result.account.password || "").replace(/</g, "&lt;") +
+              "</code></p>" +
+              '<p><a href="/account/">Открыть личный кабинет</a></p></div>';
+          } else {
+            status.textContent = message;
+          }
         }
         trackEvent("submit_price_request");
       } catch (err) {
@@ -200,12 +220,27 @@
 
   function initAuthLinks() {
     if (!window.BoyarFreshAPI) return;
+
+    document.querySelectorAll("[data-auth-logout]").forEach(function (el) {
+      el.addEventListener("click", async function (event) {
+        event.preventDefault();
+        try {
+          await window.BoyarFreshAPI.warmCsrf();
+          await window.BoyarFreshAPI.logout();
+        } catch (_) {}
+        location.href = "/";
+      });
+    });
+
     window.BoyarFreshAPI.me()
       .then(function (user) {
         document.querySelectorAll("[data-auth-guest]").forEach(function (el) {
           el.hidden = true;
         });
         document.querySelectorAll("[data-auth-user]").forEach(function (el) {
+          el.hidden = false;
+        });
+        document.querySelectorAll("[data-auth-logout]").forEach(function (el) {
           el.hidden = false;
         });
         document.querySelectorAll("[data-user-label]").forEach(function (el) {
@@ -223,6 +258,9 @@
           el.hidden = true;
         });
         document.querySelectorAll("[data-auth-admin]").forEach(function (el) {
+          el.hidden = true;
+        });
+        document.querySelectorAll("[data-auth-logout]").forEach(function (el) {
           el.hidden = true;
         });
       });

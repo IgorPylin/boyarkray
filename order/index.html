@@ -22,6 +22,7 @@
           <li><a href="/account/" class="header__nav-link" data-auth-guest>Войти</a></li>
           <li><a href="/account/" class="header__nav-link" data-auth-user hidden>Кабинет</a></li>
           <li><a href="/admin/" class="header__nav-link" data-auth-admin hidden>Админка</a></li>
+          <li><a href="#" class="header__nav-link" data-auth-logout hidden>Выйти</a></li>
         </ul>
       </nav>
       <div class="header__actions">
@@ -38,6 +39,7 @@
         <li><a href="/account/" class="header__mobile-nav-link" data-auth-guest>Войти</a></li>
         <li><a href="/account/" class="header__mobile-nav-link" data-auth-user hidden>Кабинет</a></li>
         <li><a href="/admin/" class="header__mobile-nav-link" data-auth-admin hidden>Админка</a></li>
+        <li><a href="#" class="header__mobile-nav-link" data-auth-logout hidden>Выйти</a></li>
       </ul>
     </nav>
   </header>
@@ -62,15 +64,15 @@
           <p class="form__hint" id="estimate-note">Стоимость будет рассчитана после обработки заявки</p>
 
           <div id="auth-needed" class="alert alert--info" style="margin:1rem 0" hidden>
-            Для отправки заявки нужен вход с подтверждённым email.
-            <div style="margin-top:0.75rem"><a class="btn btn--primary btn--small" href="/account/">Войти или зарегистрироваться</a></div>
+            Аккаунт с этим email уже есть.
+            <div style="margin-top:0.75rem"><a class="btn btn--primary btn--small" href="/account/">Войти в кабинет</a></div>
           </div>
 
-          <form class="form" id="order-form" hidden>
+          <form class="form" id="order-form">
             <label class="form__field"><span class="form__label">Компания *</span><input class="form__input" id="company" required></label>
             <label class="form__field"><span class="form__label">Контактное имя *</span><input class="form__input" id="contact_name" required></label>
             <label class="form__field"><span class="form__label">Телефон *</span><input class="form__input" id="phone" type="tel" required placeholder="+7…"></label>
-            <label class="form__field"><span class="form__label">Email</span><input class="form__input" id="email" type="email" readonly></label>
+            <label class="form__field"><span class="form__label">Email *</span><input class="form__input" id="email" type="email" required autocomplete="email"><span class="form__hint">Для нового email создадим кабинет и покажем пароль один раз</span></label>
             <label class="form__field"><span class="form__label">Адрес доставки *</span><textarea class="form__textarea" id="address" required></textarea></label>
             <label class="form__field"><span class="form__label">Желаемая дата *</span><input class="form__input" id="requested_delivery_date" type="date" required></label>
             <label class="form__field"><span class="form__label">Окно времени</span><input class="form__input" id="requested_window" placeholder="09:00–12:00"></label>
