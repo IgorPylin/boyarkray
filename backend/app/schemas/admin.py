@@ -273,6 +273,8 @@ class ProductPatch(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=300)
     source_name: str | None = Field(default=None, max_length=300)
     description: str | None = Field(default=None, max_length=4000)
+    image_alt: str | None = Field(default=None, max_length=300)
+    image_status: str | None = Field(default=None, max_length=40)
     unit: str | None = None
     min_qty_milli: int | None = Field(default=None, gt=0, le=1_000_000_000)
     step_qty_milli: int | None = Field(default=None, gt=0, le=1_000_000_000)
@@ -281,10 +283,20 @@ class ProductPatch(BaseModel):
     is_active: bool | None = None
     sort_order: int | None = Field(default=None, ge=0, le=1_000_000)
 
-    @field_validator("sku", "name", "source_name", "description", "unit", mode="before")
+    @field_validator("sku", "name", "source_name", "description", "unit", "image_alt", mode="before")
     @classmethod
     def blanks(cls, value):
         return strip_or_none(value)
+
+    @field_validator("image_status")
+    @classmethod
+    def image_status_ok(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        allowed = {"illustrative", "placeholder", "requires_supplier_review"}
+        if value not in allowed:
+            raise ValueError("Статус изображения: illustrative, placeholder или requires_supplier_review")
+        return value
 
     @field_validator("unit")
     @classmethod

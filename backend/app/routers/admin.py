@@ -294,7 +294,7 @@ def admin_products(
     q: str | None = None,
     category: str | None = None,
     page: int = Query(1, ge=1),
-    page_size: int = Query(30, ge=1, le=100),
+    page_size: int = Query(50, ge=1, le=200),
 ):
     from sqlalchemy import or_
 

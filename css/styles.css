@@ -1250,6 +1250,55 @@ textarea {
   border-color: var(--color-accent);
 }
 
+.admin-catalog-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1100px) {
+  .admin-catalog-layout {
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.4fr);
+    align-items: start;
+  }
+}
+
+.admin-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.admin-product-form-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .admin-product-form-grid {
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  }
+}
+
+.admin-product-preview {
+  aspect-ratio: 4 / 3;
+  background: #f3f5ef;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.admin-product-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 /* Account / admin */
 .app-shell {
   padding-block: 1.5rem 3rem;

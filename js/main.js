@@ -211,17 +211,18 @@
         document.querySelectorAll("[data-user-label]").forEach(function (el) {
           el.textContent = user.contact_name || user.email;
         });
-        if (user.role === "admin") {
-          document.querySelectorAll("[data-auth-admin]").forEach(function (el) {
-            el.hidden = false;
-          });
-        }
+        document.querySelectorAll("[data-auth-admin]").forEach(function (el) {
+          el.hidden = user.role !== "admin";
+        });
       })
       .catch(function () {
         document.querySelectorAll("[data-auth-guest]").forEach(function (el) {
           el.hidden = false;
         });
         document.querySelectorAll("[data-auth-user]").forEach(function (el) {
+          el.hidden = true;
+        });
+        document.querySelectorAll("[data-auth-admin]").forEach(function (el) {
           el.hidden = true;
         });
       });

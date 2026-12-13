@@ -176,14 +176,37 @@
         return request("/admin/customers?" + q.toString());
       },
       listProducts: function (params) {
-        var q = new URLSearchParams(params || {});
-        return request("/admin/products?" + q.toString());
+        var q = new URLSearchParams();
+        Object.keys(params || {}).forEach(function (key) {
+          if (params[key] !== undefined && params[key] !== null && params[key] !== "") {
+            q.set(key, params[key]);
+          }
+        });
+        var qs = q.toString();
+        return request("/admin/products" + (qs ? "?" + qs : ""));
+      },
+      getProduct: function (id) {
+        return request("/admin/products/" + id);
+      },
+      createProduct: function (payload) {
+        return request("/admin/products", { method: "POST", json: payload });
       },
       patchProduct: function (id, payload) {
         return request("/admin/products/" + id, { method: "PATCH", json: payload });
       },
+      uploadProductImage: function (id, file) {
+        var body = new FormData();
+        body.append("file", file);
+        return request("/admin/products/" + id + "/image", { method: "POST", body: body });
+      },
       listCategories: function () {
         return request("/admin/categories");
+      },
+      createCategory: function (payload) {
+        return request("/admin/categories", { method: "POST", json: payload });
+      },
+      patchCategory: function (id, payload) {
+        return request("/admin/categories/" + id, { method: "PATCH", json: payload });
       },
       listPriceRequests: function (params) {
         var q = new URLSearchParams(params || {});
