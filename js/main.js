@@ -220,6 +220,173 @@
     }
   }
 
+  function ensureAuthModal() {
+    var existing = document.getElementById("auth-modal");
+    if (existing) return existing;
+
+    var wrap = document.createElement("div");
+    wrap.innerHTML =
+      '<div class="modal" id="auth-modal" aria-hidden="true" role="dialog" aria-labelledby="auth-modal-title">' +
+      '<div class="modal__dialog modal__dialog--auth">' +
+      '<div class="modal__head">' +
+      '<h2 class="modal__title" id="auth-modal-title">Личный кабинет</h2>' +
+      '<button type="button" class="modal__close" data-close-auth-modal aria-label="Закрыть">×</button>' +
+      "</div>" +
+      '<div class="auth-switcher" role="tablist" aria-label="Вход или регистрация">' +
+      '<button type="button" class="auth-switcher__btn is-active" role="tab" aria-selected="true" data-auth-tab="login">Войти</button>' +
+      '<button type="button" class="auth-switcher__btn" role="tab" aria-selected="false" data-auth-tab="register">Регистрация</button>' +
+      "</div>" +
+      '<form class="form form--compact" id="auth-login-form" data-auth-panel="login">' +
+      '<label class="form__field"><span class="form__label">Email</span>' +
+      '<input class="form__input" id="auth-login-email" type="email" required autocomplete="email" placeholder="zakaz@cafe.ru"></label>' +
+      '<label class="form__field"><span class="form__label">Пароль</span>' +
+      '<input class="form__input" id="auth-login-password" type="password" required minlength="8" autocomplete="current-password"></label>' +
+      '<button class="btn btn--primary btn--block" type="submit">Войти</button>' +
+      '<div id="auth-login-status" hidden></div>' +
+      "</form>" +
+      '<form class="form form--compact" id="auth-register-form" data-auth-panel="register" hidden>' +
+      '<label class="form__field"><span class="form__label">Email *</span>' +
+      '<input class="form__input" id="auth-register-email" type="email" required autocomplete="email" placeholder="zakaz@cafe.ru"></label>' +
+      '<label class="form__field"><span class="form__label">Пароль *</span>' +
+      '<input class="form__input" id="auth-register-password" type="password" required minlength="8" autocomplete="new-password"></label>' +
+      '<div class="form__row form__row--2">' +
+      '<label class="form__field"><span class="form__label">Имя</span>' +
+      '<input class="form__input" id="auth-register-name" type="text" autocomplete="name" placeholder="Иван Иванов"></label>' +
+      '<label class="form__field"><span class="form__label">Телефон</span>' +
+      '<input class="form__input" id="auth-register-phone" type="tel" autocomplete="tel" placeholder="+7 999 123-45-67"></label>' +
+      "</div>" +
+      '<label class="form__field"><span class="form__label">Компания</span>' +
+      '<input class="form__input" id="auth-register-company" type="text" autocomplete="organization" placeholder="ООО «Кафе Центр»"></label>' +
+      '<button class="btn btn--primary btn--block" type="submit">Создать аккаунт</button>' +
+      '<div id="auth-register-status" hidden></div>' +
+      "</form>" +
+      "</div></div>";
+    document.body.appendChild(wrap.firstElementChild);
+    return document.getElementById("auth-modal");
+  }
+
+  function setAuthTab(tab) {
+    var modal = document.getElementById("auth-modal");
+    if (!modal) return;
+    var next = tab === "register" ? "register" : "login";
+    modal.querySelectorAll("[data-auth-tab]").forEach(function (btn) {
+      var active = btn.getAttribute("data-auth-tab") === next;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    modal.querySelectorAll("[data-auth-panel]").forEach(function (panel) {
+      panel.hidden = panel.getAttribute("data-auth-panel") !== next;
+    });
+    var focusId = next === "register" ? "auth-register-email" : "auth-login-email";
+    var field = document.getElementById(focusId);
+    if (field) field.focus();
+  }
+
+  function openAuthModal(tab) {
+    var modal = ensureAuthModal();
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    setAuthTab(tab || "login");
+    trackEvent("open_auth_modal");
+  }
+
+  function closeAuthModal() {
+    var modal = document.getElementById("auth-modal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  function initAuthModal() {
+    var modal = ensureAuthModal();
+
+    document.querySelectorAll("[data-open-auth-modal]").forEach(function (el) {
+      el.addEventListener("click", function (event) {
+        event.preventDefault();
+        var tab = el.getAttribute("data-auth-tab") || "login";
+        openAuthModal(tab);
+        var menu = document.getElementById("mobile-nav");
+        var menuBtn = document.getElementById("menu-btn");
+        if (menu) menu.classList.remove("is-open");
+        if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    modal.querySelectorAll("[data-close-auth-modal]").forEach(function (btn) {
+      btn.addEventListener("click", closeAuthModal);
+    });
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) closeAuthModal();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && modal.classList.contains("is-open")) {
+        closeAuthModal();
+      }
+    });
+
+    modal.querySelectorAll("[data-auth-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setAuthTab(btn.getAttribute("data-auth-tab"));
+      });
+    });
+
+    var loginForm = document.getElementById("auth-login-form");
+    if (loginForm) {
+      loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var status = document.getElementById("auth-login-status");
+        try {
+          await window.BoyarFreshAPI.warmCsrf();
+          await window.BoyarFreshAPI.login({
+            email: document.getElementById("auth-login-email").value.trim(),
+            password: document.getElementById("auth-login-password").value,
+          });
+          trackEvent("login_success");
+          location.href = "/account/";
+        } catch (err) {
+          if (status) {
+            status.hidden = false;
+            status.className = "form__error";
+            status.textContent = err.message || "Не удалось войти";
+          }
+        }
+      });
+    }
+
+    var registerForm = document.getElementById("auth-register-form");
+    if (registerForm) {
+      registerForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var status = document.getElementById("auth-register-status");
+        var email = document.getElementById("auth-register-email").value.trim();
+        var password = document.getElementById("auth-register-password").value;
+        try {
+          await window.BoyarFreshAPI.warmCsrf();
+          await window.BoyarFreshAPI.register({
+            email: email,
+            password: password,
+            contact_name: document.getElementById("auth-register-name").value.trim() || null,
+            company: document.getElementById("auth-register-company").value.trim() || null,
+            phone: document.getElementById("auth-register-phone").value.trim() || null,
+          });
+          await window.BoyarFreshAPI.login({ email: email, password: password });
+          trackEvent("register_success");
+          location.href = "/account/";
+        } catch (err) {
+          if (status) {
+            status.hidden = false;
+            status.className = "form__error";
+            status.textContent = err.message || "Не удалось создать аккаунт";
+          }
+        }
+      });
+    }
+
+    if (/[?&]auth=1(?:&|$)/.test(location.search) || location.hash === "#auth") {
+      openAuthModal("login");
+    }
+  }
+
   function initAuthLinks() {
     if (!window.BoyarFreshAPI) return;
 
@@ -300,6 +467,7 @@
     initReveal();
     initAnalytics();
     initPriceModal();
+    initAuthModal();
     initAuthLinks();
     initYandexMetrika();
     if (window.BoyarFreshCart) window.BoyarFreshCart.refreshBadges();
@@ -308,5 +476,7 @@
 
   window.BoyarFresh = {
     trackEvent: trackEvent,
+    openAuthModal: openAuthModal,
+    closeAuthModal: closeAuthModal,
   };
 })();

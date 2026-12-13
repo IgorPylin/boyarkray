@@ -1920,10 +1920,84 @@ textarea {
   font-size: 1.25rem;
 }
 
-/* Auth card */
+/* Auth card / modal */
 .auth-card {
   width: min(100%, 440px);
   margin: 2rem auto;
+}
+
+.auth-gate {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.auth-gate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.modal__dialog--auth {
+  width: min(100%, 420px);
+  max-height: min(90vh, 720px);
+  padding: 1.15rem 1.2rem 1.25rem;
+}
+
+.auth-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  background: var(--color-bg-muted);
+}
+
+.auth-switcher__btn {
+  min-height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.auth-switcher__btn.is-active {
+  background: var(--color-white);
+  color: var(--color-brand);
+  box-shadow: var(--shadow-sm);
+}
+
+.form--compact {
+  gap: 0.7rem;
+}
+
+.form--compact .form__field {
+  gap: 0.25rem;
+}
+
+.form--compact .form__label {
+  font-size: 0.82rem;
+}
+
+.form--compact .form__input,
+.form--compact .form__select,
+.form--compact .form__textarea {
+  min-height: 42px;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+.form--compact .form__row {
+  gap: 0.65rem;
+}
+
+.form--compact .btn {
+  min-height: 44px;
+  margin-top: 0.15rem;
 }
 
 .auth-switch {

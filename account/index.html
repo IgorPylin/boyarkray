@@ -19,7 +19,7 @@
         <ul class="header__nav-list">
           <li><a href="/catalog/" class="header__nav-link">Каталог</a></li>
           <li><a href="/order/" class="header__nav-link">Заявка</a></li>
-          <li><a href="/account/" class="header__nav-link" data-auth-guest>Войти</a></li>
+          <li><a href="/account/?auth=1" class="header__nav-link" data-auth-guest data-open-auth-modal>Войти</a></li>
           <li><a href="/account/" class="header__nav-link" data-auth-user hidden>Кабинет</a></li>
           <li><a href="/admin/" class="header__nav-link" data-auth-admin hidden>Админка</a></li>
           <li><a href="#" class="header__nav-link" data-auth-logout hidden>Выйти</a></li>
@@ -36,7 +36,7 @@
       <ul class="header__mobile-nav-list">
         <li><a href="/catalog/" class="header__mobile-nav-link">Каталог</a></li>
         <li><a href="/order/" class="header__mobile-nav-link">Заявка</a></li>
-        <li><a href="/account/" class="header__mobile-nav-link" data-auth-guest>Войти</a></li>
+        <li><a href="/account/?auth=1" class="header__mobile-nav-link" data-auth-guest data-open-auth-modal>Войти</a></li>
         <li><a href="/account/" class="header__mobile-nav-link" data-auth-user hidden>Кабинет</a></li>
         <li><a href="/admin/" class="header__mobile-nav-link" data-auth-admin hidden>Админка</a></li>
         <li><a href="#" class="header__mobile-nav-link" data-auth-logout hidden>Выйти</a></li>
@@ -54,25 +54,16 @@
       </div>
 
       <div id="account-guest">
-        <div class="page-hero"><h1 class="page-hero__title">Личный кабинет</h1><p class="page-hero__subtitle">Войдите, чтобы отправлять заявки и видеть историю. Гость может собирать черновик в каталоге и запрашивать прайс без регистрации.</p></div>
-        <div class="cards-grid cards-grid--3" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
-          <form class="panel form auth-card" id="login-form" style="margin:0">
-            <h2 class="panel__title">Вход</h2>
-            <label class="form__field"><span class="form__label">Email</span><input class="form__input" id="login-email" type="email" required></label>
-            <label class="form__field"><span class="form__label">Пароль</span><input class="form__input" id="login-password" type="password" required minlength="8"></label>
-            <button class="btn btn--primary btn--block" type="submit">Войти</button>
-            <div id="login-status" hidden></div>
-          </form>
-          <form class="panel form auth-card" id="register-form" style="margin:0">
-            <h2 class="panel__title">Регистрация</h2>
-            <label class="form__field"><span class="form__label">Email *</span><input class="form__input" id="register-email" type="email" required></label>
-            <label class="form__field"><span class="form__label">Пароль *</span><input class="form__input" id="register-password" type="password" required minlength="8"></label>
-            <label class="form__field"><span class="form__label">Имя</span><input class="form__input" id="register-name" type="text"></label>
-            <label class="form__field"><span class="form__label">Компания</span><input class="form__input" id="register-company" type="text"></label>
-            <label class="form__field"><span class="form__label">Телефон</span><input class="form__input" id="register-phone" type="tel"></label>
-            <button class="btn btn--secondary btn--block" type="submit">Создать аккаунт</button>
-            <div id="register-status" hidden></div>
-          </form>
+        <div class="page-hero">
+          <h1 class="page-hero__title">Личный кабинет</h1>
+          <p class="page-hero__subtitle">Войдите или создайте аккаунт, чтобы видеть историю заявок. Гость может собирать черновик в каталоге и запрашивать прайс без регистрации.</p>
+        </div>
+        <div class="panel auth-gate">
+          <div class="auth-gate__actions">
+            <button type="button" class="btn btn--primary" data-open-auth-modal data-auth-tab="login">Войти</button>
+            <button type="button" class="btn btn--secondary" data-open-auth-modal data-auth-tab="register">Регистрация</button>
+          </div>
+          <p class="panel__text" style="margin:0.85rem 0 0">Или откройте <a href="/catalog/">каталог</a> и оформите заявку как гость.</p>
         </div>
       </div>
 

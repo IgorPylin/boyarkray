@@ -227,67 +227,21 @@
     }
   }
 
-  function bindAuthForms() {
-    var loginForm = $("login-form");
-    var registerForm = $("register-form");
-    if (loginForm) {
-      loginForm.addEventListener("submit", async function (event) {
-        event.preventDefault();
-        var status = $("login-status");
-        try {
-          await window.BoyarFreshAPI.warmCsrf();
-          await window.BoyarFreshAPI.login({
-            email: $("login-email").value.trim(),
-            password: $("login-password").value,
-          });
-          location.reload();
-        } catch (err) {
-          status.hidden = false;
-          status.className = "form__error";
-          status.textContent = err.message;
-        }
-      });
-    }
-    if (registerForm) {
-      registerForm.addEventListener("submit", async function (event) {
-        event.preventDefault();
-        var status = $("register-status");
-        try {
-          await window.BoyarFreshAPI.warmCsrf();
-          await window.BoyarFreshAPI.register({
-            email: $("register-email").value.trim(),
-            password: $("register-password").value,
-            contact_name: $("register-name").value.trim() || null,
-            company: $("register-company").value.trim() || null,
-            phone: $("register-phone").value.trim() || null,
-          });
-          status.hidden = false;
-          status.className = "form__success";
-          status.textContent = "Аккаунт создан. Можно войти.";
-        } catch (err) {
-          status.hidden = false;
-          status.className = "form__error";
-          status.textContent = err.message;
-        }
-      });
-    }
-    function bindLogout(id) {
-      var logoutBtn = $(id);
-      if (!logoutBtn) return;
-      logoutBtn.addEventListener("click", async function () {
-        try {
-          await window.BoyarFreshAPI.logout();
-        } catch (_) {}
-        location.reload();
-      });
-    }
-    bindLogout("logout-btn");
-    bindLogout("logout-btn-admin");
+  function bindLogout(id) {
+    var logoutBtn = $(id);
+    if (!logoutBtn) return;
+    logoutBtn.addEventListener("click", async function () {
+      try {
+        await window.BoyarFreshAPI.logout();
+      } catch (_) {}
+      location.href = "/";
+    });
   }
 
   document.addEventListener("DOMContentLoaded", async function () {
     if (!$("account-root")) return;
-    bindAuthForms();
+    bindLogout("logout-btn");
+    bindLogout("logout-btn-admin");
     document.querySelectorAll(".tab[data-tab]").forEach(function (tab) {
       tab.addEventListener("click", function () {
         showPanel(tab.getAttribute("data-tab"));
@@ -321,6 +275,9 @@
       $("account-user").hidden = true;
       var adminGate = $("account-admin-gate");
       if (adminGate) adminGate.hidden = true;
+      if (window.BoyarFresh && window.BoyarFresh.openAuthModal) {
+        window.BoyarFresh.openAuthModal("login");
+      }
     }
   });
 })();
