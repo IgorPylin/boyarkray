@@ -392,17 +392,40 @@ def list_price_requests(
     db: Db,
     _: AdminUser,
     state: str | None = None,
+    q: str | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(30, ge=1, le=100),
 ):
+    from sqlalchemy import or_
+
+    from app.utils import like_pattern
+
     stmt = select(PriceRequest)
     if state:
         if state not in {"new", "sent"}:
             raise HTTPException(status_code=400, detail="Неизвестный статус")
         stmt = stmt.where(PriceRequest.state == state)
+    if q and q.strip():
+        pattern = like_pattern(q.strip())
+        stmt = stmt.where(
+            or_(
+                func.py_lower(PriceRequest.email).like(pattern, escape="\\"),
+                func.py_lower(PriceRequest.name).like(pattern, escape="\\"),
+                func.py_lower(PriceRequest.company).like(pattern, escape="\\"),
+                func.py_lower(PriceRequest.phone).like(pattern, escape="\\"),
+            )
+        )
     stmt = stmt.order_by(PriceRequest.created_at.desc())
     rows, total = paginate(db, stmt, page, page_size)
     return _page([_price_request(row) for row in rows], total, page, page_size)
+
+
+@router.get("/price-requests/{request_id}")
+def get_price_request(request_id: int, db: Db, _: AdminUser):
+    row = db.get(PriceRequest, request_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Запрос прайса не найден")
+    return _price_request(row)
 
 
 @router.patch("/price-requests/{request_id}")

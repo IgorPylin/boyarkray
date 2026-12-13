@@ -209,8 +209,17 @@
         return request("/admin/categories/" + id, { method: "PATCH", json: payload });
       },
       listPriceRequests: function (params) {
-        var q = new URLSearchParams(params || {});
-        return request("/admin/price-requests?" + q.toString());
+        var q = new URLSearchParams();
+        Object.keys(params || {}).forEach(function (key) {
+          if (params[key] !== undefined && params[key] !== null && params[key] !== "") {
+            q.set(key, params[key]);
+          }
+        });
+        var qs = q.toString();
+        return request("/admin/price-requests" + (qs ? "?" + qs : ""));
+      },
+      getPriceRequest: function (id) {
+        return request("/admin/price-requests/" + id);
       },
       patchPriceRequest: function (id, payload) {
         return request("/admin/price-requests/" + id, { method: "PATCH", json: payload });

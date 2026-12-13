@@ -26,7 +26,7 @@ def create_price_request(body: PriceRequestIn, request: Request, db: Db, user: O
     )
     db.add(row)
     db.flush()
-    notify_admin_price_request(email, body.company)
+    notify_admin_price_request(email, body.company, name=body.name, phone=body.phone)
     return {
         "id": row.id,
         "state": row.state,

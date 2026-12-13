@@ -1416,6 +1416,25 @@ textarea {
   max-height: min(92vh, 900px);
 }
 
+.admin-price-detail-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+@media (min-width: 720px) {
+  .admin-price-detail-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.admin-price-detail-grid .panel__text {
+  margin: 0 0 0.55rem;
+}
+
+.admin-price-detail-grid .panel__text:last-child {
+  margin-bottom: 0;
+}
+
 /* Account / admin */
 .app-shell {
   padding-block: 1.5rem 3rem;

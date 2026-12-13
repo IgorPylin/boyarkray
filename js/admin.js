@@ -259,52 +259,216 @@
     }
   }
 
+  var priceState = {
+    page: 1,
+    pageSize: 30,
+  };
+
   async function loadPriceRequests() {
     var body = $("admin-price-body");
-    body.innerHTML = "<tr><td colspan='5'>Загрузка…</td></tr>";
+    var meta = $("admin-price-meta");
+    var pager = $("admin-price-pagination");
+    body.innerHTML = "<tr><td colspan='7'>Загрузка…</td></tr>";
     try {
-      var data = await window.BoyarFreshAPI.admin.listPriceRequests({ page_size: 50 });
+      var q = $("admin-price-q") ? $("admin-price-q").value.trim() : "";
+      var state = $("admin-price-state") ? $("admin-price-state").value : "";
+      var data = await window.BoyarFreshAPI.admin.listPriceRequests({
+        q: q || undefined,
+        state: state || undefined,
+        page: priceState.page,
+        page_size: priceState.pageSize,
+      });
       var items = data.items || [];
+      var total = data.total || 0;
+      var pages = Math.max(1, Math.ceil(total / priceState.pageSize) || 1);
+      if (priceState.page > pages) {
+        priceState.page = pages;
+        return loadPriceRequests();
+      }
+      if (meta) {
+        meta.textContent = total
+          ? "Показаны " +
+            ((priceState.page - 1) * priceState.pageSize + 1) +
+            "–" +
+            Math.min(priceState.page * priceState.pageSize, total) +
+            " из " +
+            total
+          : "Запросов не найдено";
+      }
       body.innerHTML = items
         .map(function (row) {
           return (
             "<tr>" +
             "<td>" +
-            escapeHtml(row.email) +
+            escapeHtml(formatDateTime(row.created_at)) +
+            "</td>" +
+            "<td>" +
+            escapeHtml(row.email || "—") +
+            "</td>" +
+            "<td>" +
+            escapeHtml(row.phone || "—") +
+            "</td>" +
+            "<td>" +
+            escapeHtml(row.name || "—") +
             "</td>" +
             "<td>" +
             escapeHtml(row.company || "—") +
             "</td>" +
-            "<td>" +
-            escapeHtml(row.state) +
-            "</td>" +
-            "<td>" +
-            escapeHtml(row.created_at || "") +
-            "</td>" +
-            '<td><button type="button" class="btn btn--small btn--secondary" data-price-id="' +
+            '<td><span class="status-pill">' +
+            escapeHtml(priceStateLabel(row.state)) +
+            "</span></td>" +
+            '<td><button type="button" class="btn btn--ghost btn--small" data-open-price="' +
             row.id +
-            '"' +
-            (row.state === "sent" ? " disabled" : "") +
-            ">Отметить sent</button></td>" +
+            '">Открыть</button></td>' +
             "</tr>"
           );
         })
-        .join("") || "<tr><td colspan='5'>Пусто</td></tr>";
-      body.querySelectorAll("[data-price-id]").forEach(function (btn) {
-        btn.addEventListener("click", async function () {
-          try {
-            await window.BoyarFreshAPI.admin.patchPriceRequest(Number(btn.getAttribute("data-price-id")), {
-              state: "sent",
-              admin_note: "Отправлено вручную",
-            });
-            loadPriceRequests();
-          } catch (err) {
-            alert(err.message);
-          }
+        .join("") || "<tr><td colspan='7'>Пусто</td></tr>";
+      body.querySelectorAll("[data-open-price]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openPriceRequest(Number(btn.getAttribute("data-open-price")));
         });
       });
+      if (pager) {
+        if (pages <= 1) {
+          pager.innerHTML = "";
+        } else {
+          pager.innerHTML =
+            '<button type="button" class="btn btn--ghost btn--small" data-price-prev' +
+            (priceState.page <= 1 ? " disabled" : "") +
+            ">Назад</button>" +
+            '<span class="catalog-status">Стр. ' +
+            priceState.page +
+            " из " +
+            pages +
+            "</span>" +
+            '<button type="button" class="btn btn--ghost btn--small" data-price-next' +
+            (priceState.page >= pages ? " disabled" : "") +
+            ">Вперёд</button>";
+          var prev = pager.querySelector("[data-price-prev]");
+          var next = pager.querySelector("[data-price-next]");
+          if (prev) {
+            prev.addEventListener("click", function () {
+              priceState.page -= 1;
+              loadPriceRequests();
+            });
+          }
+          if (next) {
+            next.addEventListener("click", function () {
+              priceState.page += 1;
+              loadPriceRequests();
+            });
+          }
+        }
+      }
     } catch (err) {
-      body.innerHTML = "<tr><td colspan='5'>" + escapeHtml(err.message) + "</td></tr>";
+      body.innerHTML = "<tr><td colspan='7'>" + escapeHtml(err.message) + "</td></tr>";
+      if (meta) meta.textContent = "Ошибка загрузки";
+    }
+  }
+
+  function renderPriceDetail(row) {
+    var root = $("admin-price-detail");
+    if (!root) return;
+    $("admin-price-modal-title").textContent = "Запрос прайса #" + row.id;
+    var emailLink = row.email
+      ? '<a href="mailto:' + escapeHtml(row.email) + '">' + escapeHtml(row.email) + "</a>"
+      : "—";
+    var phoneLink = row.phone
+      ? '<a href="tel:' + escapeHtml(String(row.phone).replace(/[^\d+]/g, "")) + '">' + escapeHtml(row.phone) + "</a>"
+      : "—";
+    root.innerHTML =
+      '<div class="admin-price-detail-grid">' +
+      '<div class="panel" style="margin:0">' +
+      "<p class=\"panel__text\"><strong>Статус:</strong> " +
+      escapeHtml(priceStateLabel(row.state)) +
+      "</p>" +
+      "<p class=\"panel__text\"><strong>Создан:</strong> " +
+      escapeHtml(formatDateTime(row.created_at)) +
+      "</p>" +
+      "<p class=\"panel__text\"><strong>Отправлен:</strong> " +
+      escapeHtml(formatDateTime(row.sent_at)) +
+      "</p>" +
+      "<p class=\"panel__text\"><strong>Согласие:</strong> " +
+      escapeHtml(formatDateTime(row.consent_at)) +
+      "</p>" +
+      (row.customer_id
+        ? "<p class=\"panel__text\"><strong>Клиент в системе:</strong> id " + row.customer_id + "</p>"
+        : "<p class=\"panel__text\"><strong>Клиент в системе:</strong> нет (гость)</p>") +
+      "</div>" +
+      '<div class="panel" style="margin:0">' +
+      "<p class=\"panel__text\"><strong>Email:</strong> " +
+      emailLink +
+      "</p>" +
+      "<p class=\"panel__text\"><strong>Телефон:</strong> " +
+      phoneLink +
+      "</p>" +
+      "<p class=\"panel__text\"><strong>Имя:</strong> " +
+      escapeHtml(row.name || "—") +
+      "</p>" +
+      "<p class=\"panel__text\"><strong>Компания:</strong> " +
+      escapeHtml(row.company || "—") +
+      "</p>" +
+      "</div>" +
+      "</div>" +
+      '<form class="form" id="admin-price-detail-form" style="margin-top:1rem">' +
+      '<label class="form__field"><span class="form__label">Заметка администратора</span>' +
+      '<textarea class="form__textarea" id="admin-price-note" rows="4" maxlength="4000">' +
+      escapeHtml(row.admin_note || "") +
+      "</textarea></label>" +
+      '<div style="display:flex;flex-wrap:wrap;gap:0.5rem">' +
+      '<button type="submit" class="btn btn--secondary">Сохранить заметку</button>' +
+      (row.state !== "sent"
+        ? '<button type="button" class="btn btn--primary" id="admin-price-mark-sent">Отметить как отправленный</button>'
+        : "") +
+      "</div>" +
+      '<div id="admin-price-detail-status" hidden></div>' +
+      "</form>";
+
+    $("admin-price-detail-form").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var status = $("admin-price-detail-status");
+      try {
+        var saved = await window.BoyarFreshAPI.admin.patchPriceRequest(row.id, {
+          admin_note: $("admin-price-note").value.trim() || null,
+        });
+        setStatus(status, true, "Заметка сохранена");
+        renderPriceDetail(saved);
+        loadPriceRequests();
+        loadSummary();
+      } catch (err) {
+        setStatus(status, false, err.message);
+      }
+    });
+
+    var markBtn = $("admin-price-mark-sent");
+    if (markBtn) {
+      markBtn.addEventListener("click", async function () {
+        var status = $("admin-price-detail-status");
+        try {
+          var saved = await window.BoyarFreshAPI.admin.patchPriceRequest(row.id, {
+            state: "sent",
+            admin_note: $("admin-price-note").value.trim() || row.admin_note || "Отправлено вручную",
+          });
+          setStatus(status, true, "Запрос отмечен как отправленный");
+          renderPriceDetail(saved);
+          loadPriceRequests();
+          loadSummary();
+        } catch (err) {
+          setStatus(status, false, err.message);
+        }
+      });
+    }
+  }
+
+  async function openPriceRequest(id) {
+    openModal("admin-price-modal");
+    $("admin-price-detail").innerHTML = '<p class="catalog-status">Загрузка…</p>';
+    try {
+      var row = await window.BoyarFreshAPI.admin.getPriceRequest(id);
+      renderPriceDetail(row);
+    } catch (err) {
+      $("admin-price-detail").innerHTML = '<p class="form__error">' + escapeHtml(err.message) + "</p>";
     }
   }
 
@@ -325,14 +489,36 @@
     document.body.style.overflow = "hidden";
   }
 
+  function anyAdminModalOpen() {
+    return ["admin-category-modal", "admin-product-modal", "admin-price-modal"].some(function (id) {
+      var modal = $(id);
+      return modal && modal.classList.contains("is-open");
+    });
+  }
+
   function closeModal(id) {
     var modal = $(id);
     if (!modal) return;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
-    if (!$("admin-category-modal").classList.contains("is-open") && !$("admin-product-modal").classList.contains("is-open")) {
+    if (!anyAdminModalOpen()) {
       document.body.style.overflow = "";
     }
+  }
+
+  function formatDateTime(value) {
+    if (!value) return "—";
+    try {
+      return new Date(value).toLocaleString("ru-RU");
+    } catch (_) {
+      return String(value);
+    }
+  }
+
+  function priceStateLabel(state) {
+    if (state === "new") return "Новый";
+    if (state === "sent") return "Отправлен";
+    return state || "—";
   }
 
   function rubToMinor(value) {
@@ -927,9 +1113,27 @@
       }
     });
 
+    $("admin-price-search").addEventListener("submit", function (event) {
+      event.preventDefault();
+      priceState.page = 1;
+      loadPriceRequests();
+    });
+    $("admin-price-state").addEventListener("change", function () {
+      priceState.page = 1;
+      loadPriceRequests();
+    });
+    $("admin-price-close").addEventListener("click", function () {
+      closeModal("admin-price-modal");
+    });
+    $("admin-price-modal").addEventListener("click", function (event) {
+      if (event.target === $("admin-price-modal")) closeModal("admin-price-modal");
+    });
+
     document.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
-      if ($("admin-product-modal").classList.contains("is-open")) {
+      if ($("admin-price-modal").classList.contains("is-open")) {
+        closeModal("admin-price-modal");
+      } else if ($("admin-product-modal").classList.contains("is-open")) {
         closeModal("admin-product-modal");
         resetProductForm();
       } else if ($("admin-category-modal").classList.contains("is-open")) {

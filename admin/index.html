@@ -212,13 +212,49 @@
         </div>
 
         <section data-admin-panel="prices" hidden>
+          <div class="admin-section-head">
+            <h2 class="panel__title" style="margin:0">Запросы прайса</h2>
+          </div>
+          <form id="admin-price-search" class="admin-product-toolbar">
+            <input class="form__input" id="admin-price-q" type="search" placeholder="Поиск: email, телефон, имя, компания" aria-label="Поиск запросов прайса">
+            <select class="form__select" id="admin-price-state" aria-label="Статус запроса">
+              <option value="">Все статусы</option>
+              <option value="new">new — новые</option>
+              <option value="sent">sent — отправленные</option>
+            </select>
+            <button class="btn btn--secondary" type="submit">Найти</button>
+          </form>
+          <p class="catalog-status" id="admin-price-meta">—</p>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Email</th><th>Компания</th><th>Статус</th><th>Создан</th><th></th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Создан</th>
+                  <th>Email</th>
+                  <th>Телефон</th>
+                  <th>Имя</th>
+                  <th>Компания</th>
+                  <th>Статус</th>
+                  <th></th>
+                </tr>
+              </thead>
               <tbody id="admin-price-body"></tbody>
             </table>
           </div>
+          <div class="pagination" id="admin-price-pagination"></div>
         </section>
+
+        <div class="modal" id="admin-price-modal" aria-hidden="true" role="dialog" aria-labelledby="admin-price-modal-title">
+          <div class="modal__dialog modal__dialog--wide">
+            <div class="modal__head">
+              <h3 class="modal__title" id="admin-price-modal-title">Запрос прайса</h3>
+              <button type="button" class="modal__close" id="admin-price-close" aria-label="Закрыть">×</button>
+            </div>
+            <div id="admin-price-detail">
+              <p class="catalog-status">Загрузка…</p>
+            </div>
+          </div>
+        </div>
 
         <section data-admin-panel="settings" hidden>
           <form class="panel form" id="settings-form" style="max-width:480px">
