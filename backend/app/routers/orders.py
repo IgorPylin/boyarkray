@@ -58,7 +58,6 @@ def create(
                 status_code=401,
                 detail="Аккаунт с этим email уже есть. Войдите в кабинет, чтобы отправить заявку.",
             )
-        open_session(db, customer, response)
         account_payload = {
             "created": True,
             "email": customer.email_normalized,
@@ -76,10 +75,14 @@ def create(
     content = serialize_order(order, admin=False)
     if account_payload:
         content["account"] = account_payload
-    return JSONResponse(
+    # JSONResponse replaces the injected Response, so cookies must be set on it.
+    payload = JSONResponse(
         status_code=201 if created else 200,
         content=content,
     )
+    if account_payload:
+        open_session(db, customer, payload)
+    return payload
 
 
 @router.get("")
