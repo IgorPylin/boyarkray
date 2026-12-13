@@ -19,7 +19,15 @@ id_rsa*
 id_ed25519*
 .env
 .env.*
+!.env.example
 
 # Local artifacts
 /tmp/
 screenshots/
+site/
+backend/.venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+*.db
+data/

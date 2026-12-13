@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — Боярский Край Фреш</title>
+  <meta name="description" content="Вход, регистрация и история заявок Боярский Край Фреш.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/logo-fresh.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="/" class="header__brand"><img src="/assets/images/logo-fresh.svg" alt="" class="header__logo" width="40" height="40"><span class="header__name">Боярский Край <span class="header__name-sub">Фреш</span></span></a>
+      <nav class="header__nav" aria-label="Основное меню">
+        <ul class="header__nav-list">
+          <li><a href="/catalog/" class="header__nav-link">Каталог</a></li>
+          <li><a href="/order/" class="header__nav-link">Заявка</a></li>
+          <li><a href="/account/" class="header__nav-link">Кабинет</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <a href="/order/" class="btn btn--primary btn--small header__cta-desktop">Заявка <span class="btn__badge" data-cart-count hidden>0</span></a>
+        <button class="header__menu-btn" id="menu-btn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-nav">
+          <svg class="header__menu-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="header__mobile-nav" id="mobile-nav">
+      <ul class="header__mobile-nav-list">
+        <li><a href="/catalog/" class="header__mobile-nav-link">Каталог</a></li>
+        <li><a href="/order/" class="header__mobile-nav-link">Заявка</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="app-shell" id="account-root">
+    <div class="container">
+      <div id="account-guest">
+        <div class="page-hero"><h1 class="page-hero__title">Личный кабинет</h1><p class="page-hero__subtitle">Войдите, чтобы отправлять заявки и видеть историю. Гость может собирать черновик в каталоге и запрашивать прайс без регистрации.</p></div>
+        <div class="cards-grid cards-grid--3" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+          <form class="panel form auth-card" id="login-form" style="margin:0">
+            <h2 class="panel__title">Вход</h2>
+            <label class="form__field"><span class="form__label">Email</span><input class="form__input" id="login-email" type="email" required></label>
+            <label class="form__field"><span class="form__label">Пароль</span><input class="form__input" id="login-password" type="password" required minlength="8"></label>
+            <button class="btn btn--primary btn--block" type="submit">Войти</button>
+            <div id="login-status" hidden></div>
+          </form>
+          <form class="panel form auth-card" id="register-form" style="margin:0">
+            <h2 class="panel__title">Регистрация</h2>
+            <label class="form__field"><span class="form__label">Email *</span><input class="form__input" id="register-email" type="email" required></label>
+            <label class="form__field"><span class="form__label">Пароль *</span><input class="form__input" id="register-password" type="password" required minlength="8"></label>
+            <label class="form__field"><span class="form__label">Имя</span><input class="form__input" id="register-name" type="text"></label>
+            <label class="form__field"><span class="form__label">Компания</span><input class="form__input" id="register-company" type="text"></label>
+            <label class="form__field"><span class="form__label">Телефон</span><input class="form__input" id="register-phone" type="tel"></label>
+            <button class="btn btn--secondary btn--block" type="submit">Создать аккаунт</button>
+            <div id="register-status" hidden></div>
+          </form>
+        </div>
+      </div>
+
+      <div id="account-user" hidden>
+        <div class="page-hero" style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:end">
+          <div>
+            <h1 class="page-hero__title">Кабинет</h1>
+            <p class="page-hero__subtitle">Здравствуйте, <span data-user-label>клиент</span></p>
+          </div>
+          <button type="button" class="btn btn--ghost" id="logout-btn">Выйти</button>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab is-active" data-tab="orders">Заказы</button>
+          <button type="button" class="tab" data-tab="recurring">Регулярные поставки</button>
+          <button type="button" class="tab" data-tab="profile">Профиль</button>
+        </div>
+
+        <section data-account-panel="orders">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Номер</th><th>Создан</th><th>Дата доставки</th><th>Статус</th><th>Сумма</th></tr></thead>
+              <tbody id="orders-table-body"></tbody>
+            </table>
+          </div>
+          <div class="panel" id="order-detail" style="margin-top:1rem" hidden></div>
+        </section>
+
+        <section data-account-panel="recurring" hidden>
+          <div id="recurring-list"></div>
+        </section>
+
+        <section data-account-panel="profile" hidden>
+          <form class="panel form" id="profile-form" style="max-width:560px">
+            <label class="form__field"><span class="form__label">Email</span><input class="form__input" id="profile-email" type="email" readonly></label>
+            <label class="form__field"><span class="form__label">Имя</span><input class="form__input" id="profile-name" type="text"></label>
+            <label class="form__field"><span class="form__label">Компания</span><input class="form__input" id="profile-company" type="text"></label>
+            <label class="form__field"><span class="form__label">Телефон</span><input class="form__input" id="profile-phone" type="tel"></label>
+            <label class="form__field"><span class="form__label">Адрес по умолчанию</span><textarea class="form__textarea" id="profile-address"></textarea></label>
+            <label class="form__field"><span class="form__label">ИНН</span><input class="form__input" id="profile-inn" type="text"></label>
+            <button class="btn btn--primary" type="submit">Сохранить</button>
+            <div id="profile-status" hidden></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="mobile-bar" id="mobile-bar">
+    <a href="/catalog/" class="btn btn--secondary">Каталог</a>
+    <a href="/order/" class="btn btn--primary">Заявка <span class="btn__badge" data-cart-count hidden>0</span></a>
+  </div>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/cart.js" defer></script>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/account.js" defer></script>
+</body>
+</html>

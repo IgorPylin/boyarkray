@@ -1,139 +1,99 @@
-# Боярский Край — landing page
+# Боярский Край Фреш
 
-Одностраничный сайт-витрина мясной лавки «Боярский Край» (Химки, ул. Калинина, д. 7).
-Статический сайт: HTML + CSS + JavaScript, без сборки и зависимостей.
+B2B-витрина оптовых поставок овощей, фруктов и зелени для ресторанов, кафе, магазинов и небольших производств Москвы.
+
+Стек: статический frontend (HTML/CSS/JS) + FastAPI + SQLite. Без онлайн-оплаты: заказ = запрос коммерческого предложения.
 
 ## Структура
 
 ```
-BoyarKray/
-├── index.html                 # вся разметка страницы
-├── css/styles.css             # стили
-├── js/main.js                 # меню, аналитика, анимации
+boyarkray/
+├── index.html                 # главная
+├── catalog/                   # каталог
+├── order/                     # оформление заявки
+├── account/                   # кабинет клиента
+├── admin/                     # панель оператора
+├── css/ styles.css
+├── js/                        # api, cart, catalog, order, account, admin, main
 ├── assets/
-│   ├── icons/                 # SVG-иконки
-│   └── images/                # изображения (сейчас SVG-заглушки)
-├── docker-compose.yml         # nginx-контейнер с сайтом
-├── nginx/
-│   └── default.conf           # конфиг nginx внутри контейнера
-├── deploy/
-│   └── setup-docker.sh        # первичная настройка контейнера на сервере
-└── .github/workflows/
-    └── deploy.yml             # автодеплой при пуше в main
+├── backend/                   # FastAPI + SQLAlchemy + Alembic
+├── docker-compose.yml         # nginx + api
+├── nginx/default.conf
+├── deploy/setup-docker.sh
+└── .github/workflows/deploy.yml
 ```
 
 ## Локальный просмотр
 
-```powershell
-# из папки проекта
+### Вариант A — Docker (рекомендуется)
+
+```bash
+cp .env.example .env
+# заполните SECRET_KEY, ADMIN_EMAIL, ADMIN_PASSWORD
+
+mkdir -p site
+rsync -a --delete \
+  --exclude site --exclude .git --exclude .github --exclude deploy \
+  --exclude nginx --exclude backend --exclude docker-compose.yml \
+  --exclude '*.md' --exclude .env --exclude data \
+  ./ site/
+
+docker compose up --build
+```
+
+Откройте http://127.0.0.1:8080
+
+### Вариант B — API отдельно + python http.server
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+mkdir -p /tmp/boyar-data/media/products
+DATABASE_URL=sqlite:////tmp/boyar-data/boyarskiy.db \
+MEDIA_ROOT=/tmp/boyar-data/media \
+ADMIN_EMAIL=admin@example.com \
+ADMIN_PASSWORD=Admin12345 \
+COOKIE_SECURE=false \
+uvicorn app.main:app --reload --port 8000
+```
+
+В другом терминале из корня проекта:
+
+```bash
 python -m http.server 8765
 ```
 
-Откройте http://127.0.0.1:8765
+Статика на :8765 не проксирует `/api/` — для полного сценария используйте Docker.
 
----
+## Основные сценарии
 
-## Деплой: GitHub → DigitalOcean (Docker + Traefik)
+1. Гость открывает каталог, добавляет позиции в черновик (`localStorage`), запрашивает прайс.
+2. Клиент регистрируется / входит и отправляет заявку на расчёт КП.
+3. Админ в `/admin/` видит заявки и запросы прайса, создаёт КП, ведёт статусы, управляет каталогом.
 
-На сервере уже работает **Traefik** (порты 80/443) и проект bbmarket.live.
-Поэтому «Боярский Край» поднимается **отдельным nginx-контейнером** и не мешает
-другим проектам.
+Публичные цены по умолчанию выключены (`public_prices_enabled=false`).
 
-Схема: исходники в GitHub → при пуше в `main` GitHub Actions заливает статику
-по SSH (`rsync`) в папку `site/`, которую раздаёт nginx-контейнер.
+## Деплой: GitHub → DigitalOcean
 
-- **Сейчас (без домена):** контейнер опубликован на порт `8080` →
-  сайт доступен по `http://<IP_СЕРВЕРА>:8080`.
-- **Позже (с доменом):** добавляются лейблы Traefik, порт закрывается
-  (см. раздел «Домен и HTTPS»).
+На сервере уже может работать Traefik (bbmarket). Этот стек поднимается отдельно на порту `8080`.
 
-### Шаг 1. Отдельный SSH-ключ для деплоя
+1. Один раз: `deploy/setup-docker.sh` (нужен `.env` на сервере).
+2. GitHub Secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH` (`…/site`), `DEPLOY_APP_PATH` (`…/boyarskiy-kray`), `DEPLOY_SSH_KEY`.
+3. Push в `main` синхронизирует статику в `site/`, обновляет `backend/` и пересобирает API. SQLite и медиа живут в Docker volume `boyarskiy_data` и не удаляются rsync.
 
-Сгенерируйте пару ключей и добавьте:
-- **приватный** ключ → в GitHub-секрет `DEPLOY_SSH_KEY`;
-- **публичный** ключ (`.pub`) → в `~/.ssh/authorized_keys` пользователя `deploy`
-  на сервере.
+## Домен и HTTPS
 
-### Шаг 2. Настроить контейнер на сервере (один раз)
+1. A-запись на IP Droplet.
+2. В `docker-compose.yml` уберите `ports`, включите Traefik-лейблы.
+3. `COOKIE_SECURE=true`, обновите `PUBLIC_BASE_URL` и `CORS_ORIGINS`.
+4. Закройте порт 8080.
 
-```bash
-ssh root@<IP_DROPLET>
+## Перед продакшеном
 
-sudo mkdir -p /opt/apps/boyarskiy-kray
-sudo git clone https://github.com/IgorPylin/boyarkray.git /opt/apps/boyarskiy-kray
-cd /opt/apps/boyarskiy-kray
-
-# создать пользователя deploy (если его ещё нет) и добавить ему публичный ключ:
-sudo adduser --disabled-password --gecos "" deploy
-sudo install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
-echo "ssh-ed25519 AAAA...ваш_публичный_ключ..." | sudo tee -a /home/deploy/.ssh/authorized_keys
-sudo chown deploy:deploy /home/deploy/.ssh/authorized_keys
-sudo chmod 600 /home/deploy/.ssh/authorized_keys
-
-# поднять контейнер
-sudo DEPLOY_USER=deploy bash deploy/setup-docker.sh
-```
-
-Скрипт создаст `site/`, наполнит её текущим содержимым, откроет порт `8080`
-в ufw и запустит контейнер. Сайт станет доступен на `http://<IP>:8080`.
-
-> **DigitalOcean firewall:** если на Droplet включён облачный firewall,
-> добавьте inbound-правило **TCP 8080** (публикация Docker-порта может
-> не учитывать ufw).
-
-### Шаг 3. Добавить секреты в GitHub
-
-Репозиторий → **Settings → Secrets and variables → Actions → New repository secret**:
-
-| Секрет           | Значение                                              |
-|------------------|-------------------------------------------------------|
-| `DEPLOY_HOST`    | IP Droplet                                            |
-| `DEPLOY_USER`    | `deploy`                                              |
-| `DEPLOY_PATH`    | `/opt/apps/boyarskiy-kray/site`                       |
-| `DEPLOY_SSH_KEY` | **всё содержимое** приватного ключа                   |
-| `DEPLOY_PORT`    | (необязательно) SSH-порт, если не `22`                |
-
-### Шаг 4. Запустить деплой
-
-Пуш в `main` (или **Actions → Deploy to DigitalOcean → Run workflow**) обновит
-статику в `site/`. nginx отдаёт новые файлы сразу, без перезапуска контейнера.
-
-```bash
-git commit --allow-empty -m "trigger deploy"
-git push
-```
-
----
-
-## Домен и HTTPS (когда домен будет готов)
-
-1. Создайте `A`-запись домена на IP Droplet.
-2. В `docker-compose.yml` уберите секцию `ports` и раскомментируйте блок Traefik,
-   подставив из вашего bbmarket-проекта:
-   - имя внешней сети Traefik (`TRAEFIK_NETWORK`);
-   - имя certresolver (`RESOLVER_NAME`);
-   - нужный домен в `Host(...)`.
-3. Пересоздайте контейнер: `docker compose up -d`.
-   Traefik сам выпустит сертификат Let's Encrypt — отдельный certbot не нужен.
-4. Закройте порт `8080`: `sudo ufw delete allow 8080/tcp` и уберите правило
-   из firewall DigitalOcean.
-5. В `index.html` замените плейсхолдер `https://boyarskiy-kray.ru`
-   в Open Graph и JSON-LD на реальный домен.
-
----
-
-## Как работает автодеплой
-
-- `rsync --delete` синхронизирует репозиторий с папкой `site/` на сервере,
-  удаляя файлы, которых уже нет в репозитории.
-- Не выгружаются служебные файлы: `.git`, `.github`, `deploy`, `nginx`, `site`,
-  `docker-compose.yml`, `*.md`, `.gitignore`, `.gitattributes`
-  (см. `--exclude` в `.github/workflows/deploy.yml`).
-- HTML отдаётся без кэша, ассеты (css/js/картинки) кэшируются на 30 дней.
-
-## Что заменить перед продакшеном
-
-- Реальные фотографии вместо SVG-заглушек в `assets/images/`.
-- Реальный логотип `assets/images/logo.svg`.
-- Домен в Open Graph / JSON-LD (`index.html`).
-- ID Яндекс.Метрики в `js/main.js` (переменная `YANDEX_METRIKA_ID`).
+- Реальные контакты, юрлицо, условия доставки — после согласования с бизнесом.
+- Фото SKU (`assets/images/catalog/` + загрузка в админке).
+- SMTP и HTTPS до сбора реальных персональных данных.
+- Яндекс.Метрика: `YANDEX_METRIKA_ID` в `js/main.js`.
+- Сменить `SECRET_KEY` и пароль админа.

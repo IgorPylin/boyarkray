@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label=">O@A:89 @09  <OA=0O ;02:0 2 %8<:0E">
-  <rect width="1200" height="630" fill="#8B1A1A"/>
-  <rect x="60" y="60" width="1080" height="510" rx="20" fill="#FFF8F0" opacity="0.08"/>
-  <text x="600" y="280" text-anchor="middle" font-family="Georgia, serif" font-size="72" font-weight="bold" fill="#FFF8F0">>O@A:89 @09</text>
-  <text x="600" y="360" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#D4A574"><OA=0O ;02:0, AB59:8 8 >2>I8 2 %8<:0E</text>
-  <text x="600" y="420" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#F5EDE0" opacity="0.8">C;. 0;8=8=0, 4. 7 � +7 903 122-00-36</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none"><rect width="1200" height="630" fill="#F8F9F4"/><rect x="0" y="0" width="16" height="630" fill="#214E36"/><text x="80" y="220" font-family="system-ui,sans-serif" font-size="64" font-weight="800" fill="#214E36">Боярский Край Фреш</text><text x="80" y="300" font-family="system-ui,sans-serif" font-size="36" fill="#5a6b60">Оптовые поставки овощей, фруктов и зелени</text><text x="80" y="360" font-family="system-ui,sans-serif" font-size="28" fill="#78A447">для ресторанов, кафе и магазинов Москвы</text><circle cx="980" cy="280" r="90" fill="#78A447" opacity="0.35"/><circle cx="1080" cy="360" r="70" fill="#214E36" opacity="0.25"/></svg>

@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy static site over SSH
+    name: Deploy static + API
     runs-on: ubuntu-latest
 
     steps:
@@ -24,32 +24,146 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
         run: |
+          set -euo pipefail
+          test -n "${DEPLOY_SSH_KEY:-}" || { echo "Missing secret DEPLOY_SSH_KEY"; exit 1; }
+          test -n "${DEPLOY_HOST:-}" || { echo "Missing secret DEPLOY_HOST"; exit 1; }
           mkdir -p ~/.ssh
-          echo "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           PORT="${DEPLOY_PORT:-22}"
           ssh-keyscan -p "$PORT" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
-      - name: Deploy with rsync
+      - name: Sync static site into site/
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
         run: |
+          set -euo pipefail
           PORT="${DEPLOY_PORT:-22}"
+          test -n "${DEPLOY_USER:-}" || { echo "Missing secret DEPLOY_USER"; exit 1; }
+          test -n "${DEPLOY_PATH:-}" || { echo "Missing secret DEPLOY_PATH"; exit 1; }
+          # Только публичная статика. SQLite/медиа в Docker volume — не трогаем.
           rsync -avz --delete \
             --exclude '.git' \
             --exclude '.github' \
             --exclude 'deploy' \
             --exclude 'nginx' \
             --exclude 'site' \
+            --exclude 'backend' \
             --exclude 'docker-compose.yml' \
             --exclude '.gitignore' \
             --exclude '.gitattributes' \
+            --exclude '.env' \
+            --exclude '.env.*' \
             --exclude '*.md' \
+            --exclude 'data' \
             -e "ssh -i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes" \
             ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+
+      - name: Sync backend, compose and nginx
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_APP_PATH: ${{ secrets.DEPLOY_APP_PATH }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          APP_PATH="${DEPLOY_APP_PATH:-/opt/apps/boyarskiy-kray}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$APP_PATH/backend' '$APP_PATH/nginx' '$APP_PATH/site'"
+          rsync -avz \
+            --exclude '.venv' \
+            --exclude '__pycache__' \
+            --exclude '.pytest_cache' \
+            --exclude '*.db' \
+            --exclude '.env' \
+            -e "ssh -i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes" \
+            ./backend/ "$DEPLOY_USER@$DEPLOY_HOST:$APP_PATH/backend/"
+          rsync -avz \
+            -e "ssh -i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes" \
+            ./docker-compose.yml "$DEPLOY_USER@$DEPLOY_HOST:$APP_PATH/docker-compose.yml"
+          rsync -avz \
+            -e "ssh -i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes" \
+            ./nginx/ "$DEPLOY_USER@$DEPLOY_HOST:$APP_PATH/nginx/"
+
+      - name: Ensure .env exists on server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_APP_PATH: ${{ secrets.DEPLOY_APP_PATH }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          PUBLIC_BASE_URL: ${{ secrets.PUBLIC_BASE_URL }}
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          APP_PATH="${DEPLOY_APP_PATH:-/opt/apps/boyarskiy-kray}"
+          BASE_URL="${PUBLIC_BASE_URL:-http://${DEPLOY_HOST}:8080}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" "APP_PATH='$APP_PATH' BASE_URL='$BASE_URL' bash -s" <<'EOS'
+          set -euo pipefail
+          cd "$APP_PATH"
+          if [ -f .env ]; then
+            echo ".env already present"
+            exit 0
+          fi
+          umask 077
+          SECRET=$(openssl rand -hex 32)
+          PASS_SUFFIX=$(printf '%s' "$SECRET" | head -c 8)
+          printf '%s\n' \
+            "SECRET_KEY=${SECRET}" \
+            "ADMIN_EMAIL=admin@example.com" \
+            "ADMIN_PASSWORD=ChangeMe-${PASS_SUFFIX}" \
+            "COOKIE_SECURE=false" \
+            "PUBLIC_BASE_URL=${BASE_URL}" \
+            "CORS_ORIGINS=${BASE_URL},http://127.0.0.1:8080" \
+            "ENVIRONMENT=production" \
+            > .env
+          echo "Created ${APP_PATH}/.env — change ADMIN_PASSWORD immediately."
+          EOS
+
+      - name: Rebuild API and reload stack
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_APP_PATH: ${{ secrets.DEPLOY_APP_PATH }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          APP_PATH="${DEPLOY_APP_PATH:-/opt/apps/boyarskiy-kray}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" bash -s -- "$APP_PATH" <<'EOS'
+          set -euo pipefail
+          APP_PATH="$1"
+          cd "$APP_PATH"
+          run_compose() {
+            if docker compose version >/dev/null 2>&1; then
+              docker compose "$@"
+            elif sudo -n docker compose version >/dev/null 2>&1; then
+              sudo -n docker compose "$@"
+            else
+              echo "deploy user cannot run docker compose (add to docker group or passwordless sudo)" >&2
+              exit 1
+            fi
+          }
+          run_compose build api
+          run_compose up -d
+          # nginx подхватит новую статику из ./site без recreate, но конфиг мог измениться
+          run_compose up -d --force-recreate boyarskiy-kray
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS http://127.0.0.1:8080/health >/dev/null; then
+              echo "health ok"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "healthcheck failed" >&2
+          run_compose ps || true
+          exit 1
+          EOS
 
       - name: Cleanup
         if: always()

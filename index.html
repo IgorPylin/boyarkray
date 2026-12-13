@@ -3,73 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Боярский Край — мясо и овощи в Химках</title>
-  <meta name="description" content="Магазин «Боярский Край» в Химках: охлаждённое и замороженное мясо, стейки, шашлык в маринаде, полуфабрикаты, готовое мясо по предзаказу, овощи и кофе-зона. Адрес: ул. Калинина, д. 7.">
+  <title>Боярский Край Фреш — оптовые поставки овощей и фруктов</title>
+  <meta name="description" content="Боярский Край Фреш: оптовые поставки свежих овощей, фруктов и зелени для ресторанов, кафе, магазинов и производств Москвы. Запросите прайс или сформируйте заявку на расчёт.">
 
-  <!-- Open Graph -->
-  <meta property="og:title" content="Боярский Край — мясо и овощи в Химках">
-  <meta property="og:description" content="Охлаждённое и замороженное мясо, стейки, шашлык в маринаде, полуфабрикаты, готовое мясо по предзаказу, овощи и кофе-зона.">
+  <meta property="og:title" content="Боярский Край Фреш — поставки для бизнеса">
+  <meta property="og:description" content="Оптовые поставки свежих овощей, фруктов и зелени для HoReCa и ритейла Москвы.">
   <meta property="og:image" content="./assets/images/og-image.svg">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://boyarskiy-kray.ru">
   <meta property="og:locale" content="ru_RU">
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Roboto+Slab:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="icon" type="image/svg+xml" href="./assets/images/logo.svg">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/logo-fresh.svg">
   <link rel="stylesheet" href="./css/styles.css">
 
-  <!-- JSON-LD -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Store",
-    "name": "Боярский Край",
-    "description": "Боярский Край — мясо и овощи в Химках",
-    "image": "https://boyarskiy-kray.ru/assets/images/logo.svg",
-    "telephone": "+79031220036",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "ул. Калинина, д. 7",
-      "addressLocality": "Химки",
-      "addressRegion": "Московская область",
-      "addressCountry": "RU"
-    },
-    "openingHours": "Mo-Su 10:00-21:00",
+    "@type": "Organization",
+    "name": "Боярский Край Фреш",
+    "description": "Оптовые поставки свежих овощей, фруктов и зелени для бизнеса в Москве",
     "url": "https://boyarskiy-kray.ru",
-    "priceRange": "$$"
+    "image": "https://boyarskiy-kray.ru/assets/images/logo-fresh.svg",
+    "areaServed": "Москва"
   }
   </script>
 </head>
 <body>
-
-  <!-- Header -->
   <header class="header" id="header">
     <div class="container header__inner">
-      <a href="#" class="header__brand" aria-label="Боярский Край — на главную">
-        <img src="./assets/images/logo.svg" alt="" class="header__logo" width="40" height="40">
-        <span class="header__name">Боярский Край</span>
+      <a href="/" class="header__brand" aria-label="Боярский Край Фреш — на главную">
+        <img src="./assets/images/logo-fresh.svg" alt="" class="header__logo" width="40" height="40">
+        <span class="header__name">Боярский Край <span class="header__name-sub">Фреш</span></span>
       </a>
 
       <nav class="header__nav" aria-label="Основное меню">
         <ul class="header__nav-list">
-          <li><a href="#assortment" class="header__nav-link">Ассортимент</a></li>
-          <li><a href="#preorder" class="header__nav-link">Готовим за 30 минут</a></li>
+          <li><a href="/catalog/" class="header__nav-link">Каталог</a></li>
+          <li><a href="#how" class="header__nav-link">Как работаем</a></li>
+          <li><a href="#delivery" class="header__nav-link">Доставка</a></li>
           <li><a href="#contacts" class="header__nav-link">Контакты</a></li>
+          <li><a href="/account/" class="header__nav-link" data-auth-guest>Войти</a></li>
+          <li><a href="/account/" class="header__nav-link" data-auth-user hidden>Кабинет</a></li>
+          <li><a href="/admin/" class="header__nav-link" data-auth-admin hidden>Админка</a></li>
         </ul>
       </nav>
 
       <div class="header__actions">
-        <a href="tel:+79031220036" class="header__phone" data-event="click_phone_header">+7 903 122-00-36</a>
-        <a href="tel:+79031220036" class="btn btn--primary header__call-btn header__call-btn--mobile" data-event="click_phone_header">Позвонить</a>
+        <button type="button" class="btn btn--secondary btn--small header__cta-desktop" data-open-price-modal data-event="click_price_header">Запросить прайс</button>
+        <a href="/order/" class="btn btn--primary btn--small header__cta-desktop" data-event="click_order_header">
+          Заявка
+          <span class="btn__badge" data-cart-count hidden>0</span>
+        </a>
         <button class="header__menu-btn" id="menu-btn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-nav">
           <svg class="header__menu-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <line x1="3" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
           </svg>
         </button>
       </div>
@@ -77,307 +68,217 @@
 
     <nav class="header__mobile-nav" id="mobile-nav" aria-label="Мобильное меню">
       <ul class="header__mobile-nav-list">
-        <li><a href="#assortment" class="header__mobile-nav-link">Ассортимент</a></li>
-        <li><a href="#preorder" class="header__mobile-nav-link">Готовим за 30 минут</a></li>
+        <li><a href="/catalog/" class="header__mobile-nav-link">Каталог</a></li>
+        <li><a href="#how" class="header__mobile-nav-link">Как работаем</a></li>
+        <li><a href="#delivery" class="header__mobile-nav-link">Доставка</a></li>
         <li><a href="#contacts" class="header__mobile-nav-link">Контакты</a></li>
-        <li><a href="tel:+79031220036" class="header__mobile-nav-link header__mobile-nav-link--cta" data-event="click_phone_header">Позвонить: +7 903 122-00-36</a></li>
+        <li><a href="/account/" class="header__mobile-nav-link">Личный кабинет</a></li>
       </ul>
+      <div class="header__mobile-ctas">
+        <button type="button" class="btn btn--secondary" data-open-price-modal data-close-menu>Запросить прайс-лист</button>
+        <a href="/order/" class="btn btn--primary">Сформировать заявку <span class="btn__badge" data-cart-count hidden>0</span></a>
+      </div>
     </nav>
   </header>
 
   <main>
-
-    <!-- Hero -->
     <section class="hero" id="hero" aria-labelledby="hero-title">
-      <div class="container">
-        <p class="hero__brandmark reveal">Боярский Край</p>
-
-        <div class="hero__grid">
-          <div class="hero__content reveal">
-            <h1 class="hero__title" id="hero-title">Мясная лавка, <span class="accent">стейки</span> и овощи в Химках</h1>
-            <p class="hero__subtitle">Охлаждённое и замороженное мясо, стейки, шашлык в маринаде, полуфабрикаты, овощи и кофе-зона. Готовим мясо по предзаказу примерно за 30 минут.</p>
-
-            <div class="hero__info">
-              <p class="hero__info-item">
-                <svg class="hero__info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                Химки, ул. Калинина, д. 7
-              </p>
-              <p class="hero__info-item">
-                <svg class="hero__info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                Ежедневно: 10:00–21:00
-              </p>
-              <p class="hero__info-item">
-                <svg class="hero__info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <a href="tel:+79031220036" class="hero__info-link" data-event="click_phone_hero">+7 903 122-00-36</a>
-              </p>
-            </div>
-
-            <div class="hero__actions">
-              <a href="tel:+79031220036" class="btn btn--primary btn--large" data-event="click_phone_hero">
-                <svg class="btn__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                Позвонить
-              </a>
-              <a href="https://yandex.ru/maps/?text=%D0%A5%D0%B8%D0%BC%D0%BA%D0%B8%2C%20%D0%9A%D0%B0%D0%BB%D0%B8%D0%BD%D0%B8%D0%BD%D0%B0%2C%207" class="btn btn--secondary btn--large" target="_blank" rel="noopener noreferrer" data-event="click_route_hero">
-                <svg class="btn__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                Построить маршрут
-              </a>
-            </div>
+      <div class="container hero__grid">
+        <div class="hero__content reveal">
+          <p class="hero__brandmark">Боярский Край Фреш</p>
+          <h1 class="hero__title" id="hero-title">Оптовые поставки <span class="accent">свежих овощей, фруктов и зелени</span> для вашего бизнеса</h1>
+          <p class="hero__subtitle">Поставки для ресторанов, кафе, магазинов и небольших производств Москвы. Подберём ассортимент и рассчитаем коммерческое предложение под ваш график.</p>
+          <div class="hero__actions">
+            <button type="button" class="btn btn--primary btn--large" data-open-price-modal data-event="click_price_hero">Запросить прайс-лист</button>
+            <a href="/catalog/" class="btn btn--secondary btn--large" data-event="click_catalog_hero">Сформировать заявку</a>
           </div>
-
-          <div class="hero__image-wrap hero__image-wrap--logo">
-            <img
-              src="./assets/images/logo.jpg"
-              alt="Логотип магазина Боярский Край — мясная лавка в Химках"
-              class="hero__image"
-              width="1024"
-              height="1024"
-              fetchpriority="high"
-            >
-          </div>
+        </div>
+        <div class="hero__image-wrap reveal" data-delay="2">
+          <img src="./assets/images/hero-produce.svg" alt="Овощи, фрукты и зелень в оптовых ящиках" class="hero__image" width="800" height="640" fetchpriority="high">
         </div>
       </div>
     </section>
 
-    <!-- Assortment -->
-    <section class="section section--cream" id="assortment" aria-labelledby="assortment-title">
+    <section class="section section--muted" id="assortment" aria-labelledby="assortment-title">
       <div class="container">
         <div class="section__head reveal">
           <span class="eyebrow">Ассортимент</span>
-          <h2 class="section__title" id="assortment-title">Что у нас есть</h2>
-          <p class="section__subtitle">Мясной магазин в Химках с широким ассортиментом — от стейков до овощей и кофе.</p>
+          <h2 class="section__title" id="assortment-title">Категории и популярные позиции</h2>
+          <p class="section__subtitle">Овощи, зелень, фрукты, цитрусовые, соленья, орехи и сухофрукты. Цены рассчитываются индивидуально в коммерческом предложении.</p>
         </div>
 
-        <div class="cards-grid cards-grid--assortment">
-          <article class="card reveal">
-            <img src="./assets/images/fresh_meat.png" alt="Охлаждённое мясо в магазине Боярский Край" class="card__image" width="1024" height="768" loading="lazy">
-            <span class="card__num">01</span>
-            <div class="card__overlay">
-              <h3 class="card__title">Охлаждённое мясо</h3>
-              <p class="card__text">Свежие позиции для жарки, запекания и домашнего ужина.</p>
-            </div>
-          </article>
+        <div class="cards-grid cards-grid--categories">
+          <a class="cat-card reveal" href="/catalog/?category=vegetables">
+            <img class="cat-card__image" src="./assets/images/categories/vegetables.svg" alt="" width="640" height="480" loading="lazy">
+            <div class="cat-card__body"><h3 class="cat-card__title">Овощи</h3><p class="cat-card__text">Томаты, огурцы, картофель, лук и сезонные позиции</p></div>
+          </a>
+          <a class="cat-card reveal" data-delay="1" href="/catalog/?category=greens">
+            <img class="cat-card__image" src="./assets/images/categories/greens.svg" alt="" width="640" height="480" loading="lazy">
+            <div class="cat-card__body"><h3 class="cat-card__title">Зелень и салаты</h3><p class="cat-card__text">Салаты, руккола и листовая зелень</p></div>
+          </a>
+          <a class="cat-card reveal" data-delay="2" href="/catalog/?category=fruit">
+            <img class="cat-card__image" src="./assets/images/categories/fruit.svg" alt="" width="640" height="480" loading="lazy">
+            <div class="cat-card__body"><h3 class="cat-card__title">Фрукты и виноград</h3><p class="cat-card__text">Яблоки и виноград для кухни и витрины</p></div>
+          </a>
+          <a class="cat-card reveal" data-delay="3" href="/catalog/?category=exotic">
+            <img class="cat-card__image" src="./assets/images/categories/exotic.svg" alt="" width="640" height="480" loading="lazy">
+            <div class="cat-card__body"><h3 class="cat-card__title">Экзотика и цитрусы</h3><p class="cat-card__text">Бананы, цитрусовые и экзотические фрукты</p></div>
+          </a>
+          <a class="cat-card reveal" href="/catalog/?category=pickles">
+            <img class="cat-card__image" src="./assets/images/categories/pickles.svg" alt="" width="640" height="480" loading="lazy">
+            <div class="cat-card__body"><h3 class="cat-card__title">Соленья и маринады</h3><p class="cat-card__text">Квашеная капуста, соленья и маринады</p></div>
+          </a>
+          <a class="cat-card reveal" data-delay="1" href="/catalog/?category=nuts">
+            <img class="cat-card__image" src="./assets/images/categories/nuts.svg" alt="" width="640" height="480" loading="lazy">
+            <div class="cat-card__body"><h3 class="cat-card__title">Орехи и семечки</h3><p class="cat-card__text">Орехи и семечки для кухни и продажи</p></div>
+          </a>
+          <a class="cat-card reveal" data-delay="2" href="/catalog/?category=dried">
+            <img class="cat-card__image" src="./assets/images/categories/dried.svg" alt="" width="640" height="480" loading="lazy">
+            <div class="cat-card__body"><h3 class="cat-card__title">Сухофрукты и цукаты</h3><p class="cat-card__text">Курага, изюм, цукаты и смеси</p></div>
+          </a>
+        </div>
 
-          <article class="card reveal" data-delay="1">
-            <img src="./assets/images/steak.png" alt="Стейки в магазине Боярский Край" class="card__image" width="1024" height="768" loading="lazy">
-            <span class="card__num">02</span>
-            <div class="card__overlay">
-              <h3 class="card__title">Стейки</h3>
-              <p class="card__text">Мясо для сковороды, гриля и мангала. Подскажем, какой кусок выбрать.</p>
-            </div>
-          </article>
-
-          <article class="card reveal" data-delay="2">
-            <img src="./assets/images/freezed_meat.png" alt="Замороженное мясо в магазине Боярский Край" class="card__image" width="1024" height="768" loading="lazy">
-            <span class="card__num">03</span>
-            <div class="card__overlay">
-              <h3 class="card__title">Замороженное мясо</h3>
-              <p class="card__text">Удобный запас домой для быстрых и сытных блюд.</p>
-            </div>
-          </article>
-
-          <article class="card reveal">
-            <img src="./assets/images/shashliki.png" alt="Шашлык в маринаде в магазине Боярский Край" class="card__image" width="1024" height="768" loading="lazy">
-            <span class="card__num">04</span>
-            <div class="card__overlay">
-              <h3 class="card__title">Шашлык в маринаде</h3>
-              <p class="card__text">Готовое мясо для мангала, дачи и семейных встреч.</p>
-            </div>
-          </article>
-
-          <article class="card reveal" data-delay="1">
-            <img src="./assets/images/precooked.png" alt="Мясные полуфабрикаты в магазине Боярский Край" class="card__image" width="1024" height="768" loading="lazy">
-            <span class="card__num">05</span>
-            <div class="card__overlay">
-              <h3 class="card__title">Мясные полуфабрикаты</h3>
-              <p class="card__text">Заготовки, которые удобно быстро приготовить дома.</p>
-            </div>
-          </article>
-
-          <article class="card reveal" data-delay="2">
-            <img src="./assets/images/vegetables.png" alt="Овощи и кофе-зона в магазине Боярский Край" class="card__image" width="1024" height="768" loading="lazy">
-            <span class="card__num">06</span>
-            <div class="card__overlay">
-              <h3 class="card__title">Овощи и кофе-зона</h3>
-              <p class="card__text">Овощи к мясу, продукты к столу и кофе на месте.</p>
-            </div>
-          </article>
+        <div class="section__actions reveal">
+          <a href="/catalog/" class="btn btn--primary">Открыть весь каталог</a>
+          <a href="/order/" class="btn btn--secondary">Перейти к заявке <span class="btn__badge" data-cart-count hidden>0</span></a>
         </div>
       </div>
     </section>
 
-    <!-- Preorder -->
-    <section class="section section--dark preorder" id="preorder" aria-labelledby="preorder-title">
-      <div class="container">
-        <div class="preorder__grid">
-          <div class="preorder__content reveal">
-            <span class="preorder__icon-wrap">
-              <img src="./assets/icons/grill.svg" alt="" class="preorder__icon" width="40" height="40" aria-hidden="true">
-            </span>
-            <span class="eyebrow">Готовим за 30 минут</span>
-            <h2 class="preorder__title" id="preorder-title">Горячее мясо <span class="accent">к вашему приходу</span></h2>
-            <p class="preorder__text">Позвоните заранее — мы приготовим мясо ориентировочно за 30 минут. Удобно, если нужно быстро забрать горячее блюдо домой, к ужину или к приходу гостей.</p>
-
-            <div class="preorder__steps" aria-label="Как заказать горячее мясо">
-              <div class="preorder__step">
-                <span class="preorder__step-num">1</span>
-                Позвонили
-              </div>
-              <div class="preorder__step">
-                <span class="preorder__step-num">2</span>
-                Выбрали
-              </div>
-              <div class="preorder__step">
-                <span class="preorder__step-num">3</span>
-                Приготовили
-              </div>
-              <div class="preorder__step">
-                <span class="preorder__step-num">4</span>
-                Забрали горячим
-              </div>
-            </div>
-
-            <a href="tel:+79031220036" class="btn btn--light btn--large" data-event="click_phone_preorder">
-              <svg class="btn__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              Позвонить и заказать
-            </a>
-          </div>
-
-          <div class="preorder__visual reveal" data-delay="2">
-            <img
-              src="./assets/images/ready_to_eat.png"
-              alt="Готовое жареное мясо в магазине Боярский Край"
-              class="preorder__image"
-              width="1024"
-              height="768"
-              loading="lazy"
-            >
-            <div class="preorder__time-badge" aria-hidden="true">
-              <b>~30</b>
-              <span>минут</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Use Cases -->
-    <section class="section" id="use-cases" aria-labelledby="use-cases-title">
+    <section class="section" id="audience" aria-labelledby="audience-title">
       <div class="container">
         <div class="section__head section__head--center reveal">
-          <span class="eyebrow">Для каких случаев</span>
-          <h2 class="section__title" id="use-cases-title">Для ужина, шашлыка и гостей</h2>
-          <p class="section__subtitle">Загляните к нам — мясная лавка Химки на ул. Калинина для любого повода.</p>
+          <span class="eyebrow">Кому поставляем</span>
+          <h2 class="section__title" id="audience-title">Для HoReCa, магазинов и производств</h2>
         </div>
-
-        <div class="cards-grid cards-grid--use-cases">
-          <article class="use-case-card reveal">
-            <div class="use-case-card__icon" aria-hidden="true">🍽️</div>
-            <h3 class="use-case-card__title">На ужин домой</h3>
-            <p class="use-case-card__text">Стейки, мясо для жарки, овощи и готовая продукция.</p>
-          </article>
-
-          <article class="use-case-card reveal" data-delay="1">
-            <div class="use-case-card__icon" aria-hidden="true">🔥</div>
-            <h3 class="use-case-card__title">На шашлык</h3>
-            <p class="use-case-card__text">Мясо в маринаде и полуфабрикаты для мангала.</p>
-          </article>
-
-          <article class="use-case-card reveal" data-delay="2">
-            <div class="use-case-card__icon" aria-hidden="true">🎉</div>
-            <h3 class="use-case-card__title">К приходу гостей</h3>
-            <p class="use-case-card__text">Можно заказать горячее мясо заранее и забрать к нужному времени.</p>
-          </article>
-
-          <article class="use-case-card reveal" data-delay="3">
-            <div class="use-case-card__icon" aria-hidden="true">☕</div>
-            <h3 class="use-case-card__title">Быстро перекусить</h3>
-            <p class="use-case-card__text">Кофе-зона и готовая продукция на месте.</p>
-          </article>
+        <div class="cards-grid cards-grid--4">
+          <article class="audience-card reveal"><div class="audience-card__icon" aria-hidden="true">1</div><h3 class="audience-card__title">Рестораны и кафе</h3><p class="audience-card__text">Свежие позиции для кухни и сезонного меню.</p></article>
+          <article class="audience-card reveal" data-delay="1"><div class="audience-card__icon" aria-hidden="true">2</div><h3 class="audience-card__title">Магазины</h3><p class="audience-card__text">Овощи, фрукты и сопутствующие товары для витрины.</p></article>
+          <article class="audience-card reveal" data-delay="2"><div class="audience-card__icon" aria-hidden="true">3</div><h3 class="audience-card__title">Столовые</h3><p class="audience-card__text">Регулярные поставки под понятный график работы.</p></article>
+          <article class="audience-card reveal" data-delay="3"><div class="audience-card__icon" aria-hidden="true">4</div><h3 class="audience-card__title">Пищевые производства</h3><p class="audience-card__text">Сырьё и ингредиенты под согласованный объём.</p></article>
         </div>
       </div>
     </section>
 
-    <!-- Contacts -->
-    <section class="section section--cream" id="contacts" aria-labelledby="contacts-title">
+    <section class="section section--dark" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">Как работаем</span>
+          <h2 class="section__title" id="how-title">От заявки до поставки</h2>
+          <p class="section__subtitle">Заказ на сайте — это запрос коммерческого предложения, а не оплаченная покупка.</p>
+        </div>
+        <div class="cards-grid cards-grid--4">
+          <article class="step-card reveal"><div class="step-card__num">1</div><h3 class="step-card__title">Выберите позиции</h3><p class="step-card__text">Соберите черновик в каталоге — без публикации цен.</p></article>
+          <article class="step-card reveal" data-delay="1"><div class="step-card__num">2</div><h3 class="step-card__title">Получите КП</h3><p class="step-card__text">Мы рассчитаем предложение и отправим его вам.</p></article>
+          <article class="step-card reveal" data-delay="2"><div class="step-card__num">3</div><h3 class="step-card__title">Согласуйте доставку</h3><p class="step-card__text">Подтвердите дату, состав и условия поставки.</p></article>
+          <article class="step-card reveal" data-delay="3"><div class="step-card__num">4</div><h3 class="step-card__title">Получите продукцию</h3><p class="step-card__text">Разовая или регулярная поставка по согласованному графику.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--muted" id="delivery" aria-labelledby="delivery-title">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">Доставка и условия</span>
+          <h2 class="section__title" id="delivery-title">Разовые и регулярные поставки</h2>
+          <p class="section__subtitle">География, сроки приёма заявок, стоимость доставки и минимальный заказ согласовываются индивидуально. На сайте мы не публикуем неподтверждённые обещания.</p>
+        </div>
+        <div class="cards-grid cards-grid--3">
+          <article class="feature-card reveal"><h3 class="feature-card__title">Разовая поставка</h3><p class="feature-card__text">Отправьте заявку с желаемой датой — рассчитаем КП и согласуем доставку.</p></article>
+          <article class="feature-card reveal" data-delay="1"><h3 class="feature-card__title">Регулярный график</h3><p class="feature-card__text">Можно выбрать дни недели. Расписание и цены подтверждаются отдельно на каждую поставку.</p></article>
+          <article class="feature-card reveal" data-delay="2"><h3 class="feature-card__title">Прозрачный статус</h3><p class="feature-card__text">В кабинете видны статус заявки, состав и коммерческое предложение.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contacts" aria-labelledby="contacts-title">
       <div class="container">
         <div class="section__head reveal">
           <span class="eyebrow">Контакты</span>
-          <h2 class="section__title" id="contacts-title">Как нас найти</h2>
+          <h2 class="section__title" id="contacts-title">Свяжитесь с нами</h2>
+          <p class="section__subtitle">Оставьте запрос на прайс или сформируйте заявку из каталога. Точные контакты и юридические реквизиты будут добавлены после согласования.</p>
         </div>
-
         <div class="contacts__grid">
-          <div class="contacts__card contacts__info reveal">
-            <p class="contacts__name">Боярский Край</p>
-            <p class="contacts__detail">
-              <svg class="contacts__detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              Химки, ул. Калинина, д. 7
-            </p>
-            <p class="contacts__detail">
-              <svg class="contacts__detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              Ежедневно: 10:00–21:00
-            </p>
-            <p class="contacts__detail">
-              <svg class="contacts__detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              <a href="tel:+79031220036" class="contacts__link" data-event="click_phone_header">+7 903 122-00-36</a>
-            </p>
-
-            <div class="contacts__actions">
-              <a href="tel:+79031220036" class="btn btn--primary btn--large" data-event="click_phone_header">
-                <svg class="btn__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                Позвонить
-              </a>
-              <a href="https://yandex.ru/maps/?text=%D0%A5%D0%B8%D0%BC%D0%BA%D0%B8%2C%20%D0%9A%D0%B0%D0%BB%D0%B8%D0%BD%D0%B8%D0%BD%D0%B0%2C%207" class="btn btn--secondary btn--large" target="_blank" rel="noopener noreferrer" data-event="click_route_contacts">
-                <svg class="btn__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                Построить маршрут
-              </a>
+          <div class="panel reveal">
+            <h3 class="panel__title">Боярский Край Фреш</h3>
+            <p class="panel__text">Оптовые поставки овощей, фруктов и зелени для бизнеса в Москве.</p>
+            <p class="panel__text">Рабочий сценарий: запрос прайса или заявка на расчёт КП.</p>
+            <div class="hero__actions">
+              <button type="button" class="btn btn--primary" data-open-price-modal data-event="click_price_contacts">Запросить прайс</button>
+              <a href="/catalog/" class="btn btn--secondary" data-event="click_catalog_contacts">Открыть каталог</a>
             </div>
           </div>
-
-          <div class="contacts__map contacts__map--photo reveal" data-delay="2">
-            <img src="./assets/images/entrance.jpg" alt="Вход в магазин Боярский Край на ул. Калинина, д. 7 в Химках" class="contacts__map-photo" width="768" height="1024" loading="lazy">
-            <div class="contacts__map-content">
-              <p class="contacts__map-text">Магазин на ул. Калинина, д. 7 в Химках. Нажмите кнопку, чтобы построить маршрут в Яндекс.Картах.</p>
-              <a href="https://yandex.ru/maps/?text=%D0%A5%D0%B8%D0%BC%D0%BA%D0%B8%2C%20%D0%9A%D0%B0%D0%BB%D0%B8%D0%BD%D0%B8%D0%BD%D0%B0%2C%207" class="btn btn--light btn--large" target="_blank" rel="noopener noreferrer" data-event="click_route_contacts">
-                <svg class="btn__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                Открыть на карте
-              </a>
-            </div>
+          <div class="panel reveal" data-delay="2">
+            <h3 class="panel__title">Быстрый запрос прайса</h3>
+            <p class="panel__text">Укажите email — мы отправим актуальный прайс после обработки запроса. Исторический файл автоматически не выдаётся.</p>
+            <button type="button" class="btn btn--accent" data-open-price-modal>Открыть форму</button>
+            <p class="form__hint" style="margin-top:1rem">Отправляя данные, вы подтверждаете согласие на обработку персональных данных для ответа на запрос.</p>
           </div>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- Footer -->
   <footer class="footer">
     <div class="container footer__inner">
       <div class="footer__brand-row">
-        <img src="./assets/images/logo.svg" alt="" class="footer__logo" width="52" height="52">
-        <p class="footer__brand">Боярский Край</p>
+        <img src="./assets/images/logo-fresh.svg" alt="" class="footer__logo" width="44" height="44">
+        <p class="footer__brand">Боярский Край Фреш</p>
       </div>
-      <div class="footer__details">
-        <span>Химки, ул. Калинина, д. 7</span>
-        <a href="tel:+79031220036">+7 903 122-00-36</a>
-        <span>Ежедневно: 10:00–21:00</span>
-      </div>
+      <nav class="footer__nav" aria-label="Навигация в подвале">
+        <a href="/catalog/">Каталог</a>
+        <a href="/order/">Заявка</a>
+        <a href="/account/">Кабинет</a>
+        <a href="#delivery">Доставка</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
       <div class="footer__divider"></div>
-      <p class="footer__copyright">&copy; 2026 Боярский Край. Мясная лавка, стейки и овощи в Химках.</p>
+      <p class="footer__copyright">&copy; 2026 Боярский Край Фреш. Оптовые поставки овощей, фруктов и зелени для бизнеса.</p>
     </div>
   </footer>
 
-  <!-- Mobile sticky call bar -->
   <div class="mobile-bar" id="mobile-bar">
-    <a href="tel:+79031220036" class="btn btn--primary" data-event="click_phone_header">
-      <svg class="btn__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-      Позвонить
-    </a>
-    <a href="https://yandex.ru/maps/?text=%D0%A5%D0%B8%D0%BC%D0%BA%D0%B8%2C%20%D0%9A%D0%B0%D0%BB%D0%B8%D0%BD%D0%B8%D0%BD%D0%B0%2C%207" class="btn btn--secondary" target="_blank" rel="noopener noreferrer" data-event="click_route_hero">
-      <svg class="btn__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      Маршрут
-    </a>
+    <button type="button" class="btn btn--secondary" data-open-price-modal data-event="click_price_mobile">Прайс</button>
+    <a href="/order/" class="btn btn--primary" data-event="click_order_mobile">Заявка <span class="btn__badge" data-cart-count hidden>0</span></a>
   </div>
 
+  <div class="modal" id="price-modal" aria-hidden="true" role="dialog" aria-labelledby="price-modal-title">
+    <div class="modal__dialog">
+      <div class="modal__head">
+        <h2 class="modal__title" id="price-modal-title">Запрос прайс-листа</h2>
+        <button type="button" class="modal__close" data-close-modal aria-label="Закрыть">×</button>
+      </div>
+      <form class="form" id="price-request-form">
+        <label class="form__field">
+          <span class="form__label">Email *</span>
+          <input class="form__input" type="email" name="email" required autocomplete="email">
+        </label>
+        <div class="form__row form__row--2">
+          <label class="form__field">
+            <span class="form__label">Имя</span>
+            <input class="form__input" type="text" name="name" autocomplete="name">
+          </label>
+          <label class="form__field">
+            <span class="form__label">Телефон</span>
+            <input class="form__input" type="tel" name="phone" autocomplete="tel" placeholder="+7…">
+          </label>
+        </div>
+        <label class="form__field">
+          <span class="form__label">Компания</span>
+          <input class="form__input" type="text" name="company" autocomplete="organization">
+        </label>
+        <label class="form__check">
+          <input type="checkbox" name="consent" required>
+          <span>Согласен на обработку персональных данных для ответа на запрос прайса</span>
+        </label>
+        <button type="submit" class="btn btn--primary btn--block">Отправить запрос</button>
+        <div id="price-request-status" hidden></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./js/api.js" defer></script>
+  <script src="./js/cart.js" defer></script>
   <script src="./js/main.js" defer></script>
 </body>
 </html>

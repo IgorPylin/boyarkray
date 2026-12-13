@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог — Боярский Край Фреш</title>
+  <meta name="description" content="Каталог овощей, фруктов, зелени и сопутствующих позиций. Цены по запросу, черновик заявки сохраняется локально.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/assets/images/logo-fresh.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="/" class="header__brand" aria-label="Боярский Край Фреш — на главную">
+        <img src="/assets/images/logo-fresh.svg" alt="" class="header__logo" width="40" height="40">
+        <span class="header__name">Боярский Край <span class="header__name-sub">Фреш</span></span>
+      </a>
+      <nav class="header__nav" aria-label="Основное меню">
+        <ul class="header__nav-list">
+          <li><a href="/catalog/" class="header__nav-link">Каталог</a></li>
+          <li><a href="/#how" class="header__nav-link">Как работаем</a></li>
+          <li><a href="/#delivery" class="header__nav-link">Доставка</a></li>
+          <li><a href="/#contacts" class="header__nav-link">Контакты</a></li>
+          <li><a href="/account/" class="header__nav-link">Кабинет</a></li>
+        </ul>
+      </nav>
+      <div class="header__actions">
+        <button type="button" class="btn btn--secondary btn--small header__cta-desktop" data-open-price-modal>Запросить прайс</button>
+        <a href="/order/" class="btn btn--primary btn--small header__cta-desktop">Заявка <span class="btn__badge" data-cart-count hidden>0</span></a>
+        <button class="header__menu-btn" id="menu-btn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-nav">
+          <svg class="header__menu-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="header__mobile-nav" id="mobile-nav" aria-label="Мобильное меню">
+      <ul class="header__mobile-nav-list">
+        <li><a href="/catalog/" class="header__mobile-nav-link">Каталог</a></li>
+        <li><a href="/order/" class="header__mobile-nav-link">Заявка</a></li>
+        <li><a href="/account/" class="header__mobile-nav-link">Кабинет</a></li>
+        <li><a href="/#contacts" class="header__mobile-nav-link">Контакты</a></li>
+      </ul>
+      <div class="header__mobile-ctas">
+        <button type="button" class="btn btn--secondary" data-open-price-modal data-close-menu>Запросить прайс</button>
+        <a href="/order/" class="btn btn--primary">Сформировать заявку <span class="btn__badge" data-cart-count hidden>0</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="app-shell">
+    <div class="container">
+      <div class="page-hero">
+        <h1 class="page-hero__title">Каталог</h1>
+        <p class="page-hero__subtitle">Ищите по названию, фильтруйте по категории и добавляйте позиции в черновик заявки. Публичные цены отключены — в карточке отображается «Цена по запросу».</p>
+      </div>
+
+      <div class="catalog-toolbar">
+        <label class="form__field">
+          <span class="sr-only">Поиск</span>
+          <input class="form__input" id="catalog-search" type="search" placeholder="Поиск по названию" autocomplete="off">
+        </label>
+        <p class="catalog-status" id="catalog-status">Загрузка…</p>
+        <button type="button" class="btn btn--ghost" id="catalog-clear">Сбросить</button>
+      </div>
+
+      <div class="chips" id="category-chips" aria-label="Категории"></div>
+      <div class="product-grid" id="product-grid"></div>
+      <p class="catalog-empty" id="catalog-empty" hidden>Ничего не найдено. Попробуйте другой запрос или категорию.</p>
+      <div class="pagination" id="catalog-pagination"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="footer__brand">Боярский Край Фреш</p>
+      <nav class="footer__nav"><a href="/">Главная</a><a href="/order/">Заявка</a><a href="/account/">Кабинет</a></nav>
+      <div class="footer__divider"></div>
+      <p class="footer__copyright">&copy; 2026 Боярский Край Фреш</p>
+    </div>
+  </footer>
+
+  <div class="mobile-bar" id="mobile-bar">
+    <button type="button" class="btn btn--secondary" data-open-price-modal>Прайс</button>
+    <a href="/order/" class="btn btn--primary">Заявка <span class="btn__badge" data-cart-count hidden>0</span></a>
+  </div>
+
+  <div class="modal" id="price-modal" aria-hidden="true" role="dialog" aria-labelledby="price-modal-title">
+    <div class="modal__dialog">
+      <div class="modal__head">
+        <h2 class="modal__title" id="price-modal-title">Запрос прайс-листа</h2>
+        <button type="button" class="modal__close" data-close-modal aria-label="Закрыть">×</button>
+      </div>
+      <form class="form" id="price-request-form">
+        <label class="form__field"><span class="form__label">Email *</span><input class="form__input" type="email" name="email" required></label>
+        <label class="form__field"><span class="form__label">Имя</span><input class="form__input" type="text" name="name"></label>
+        <label class="form__field"><span class="form__label">Компания</span><input class="form__input" type="text" name="company"></label>
+        <label class="form__field"><span class="form__label">Телефон</span><input class="form__input" type="tel" name="phone"></label>
+        <label class="form__check"><input type="checkbox" name="consent" required><span>Согласен на обработку персональных данных</span></label>
+        <button type="submit" class="btn btn--primary btn--block">Отправить</button>
+        <div id="price-request-status" hidden></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/cart.js" defer></script>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/catalog.js" defer></script>
+</body>
+</html>
