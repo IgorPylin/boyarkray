@@ -209,10 +209,12 @@
     if (window.BoyarFreshAPI) {
       window.BoyarFreshAPI.me()
         .then(function (user) {
-          if (user && user.email && form.email) form.email.value = user.email;
-          if (user && user.contact_name && form.name) form.name.value = user.contact_name;
-          if (user && user.company && form.company) form.company.value = user.company;
-          if (user && user.phone && form.phone) form.phone.value = user.phone;
+          // Never inject admin profile into public request forms.
+          if (!user || user.role !== "customer") return;
+          if (user.email && form.email) form.email.value = user.email;
+          if (user.contact_name && form.name) form.name.value = user.contact_name;
+          if (user.company && form.company) form.company.value = user.company;
+          if (user.phone && form.phone) form.phone.value = user.phone;
         })
         .catch(function () {});
     }

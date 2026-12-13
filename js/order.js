@@ -32,10 +32,20 @@
     root.innerHTML = items
       .map(function (item) {
         var qty = (item.quantity_milli / 1000).toString();
+        var media = item.image_path
+          ? '<img class="cart-item__image" src="' +
+            escapeHtml(item.image_path) +
+            '" alt="' +
+            escapeHtml(item.name || item.sku) +
+            '" width="800" height="600" loading="lazy">'
+          : '<div class="cart-item__image cart-item__image--empty" aria-hidden="true">Нет фото</div>';
         return (
           '<div class="cart-item" data-id="' +
           item.product_id +
           '">' +
+          '<div class="cart-item__media">' +
+          media +
+          "</div>" +
           "<div><div class=\"cart-item__title\">" +
           escapeHtml(item.name) +
           '</div><div class="cart-item__meta">' +
