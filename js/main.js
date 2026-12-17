@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var YANDEX_METRIKA_ID = null;
+  var YANDEX_METRIKA_ID = 115154316;
 
   function trackEvent(eventName) {
     if (typeof ym === "function" && YANDEX_METRIKA_ID) {
@@ -723,6 +723,7 @@
 
   function initYandexMetrika() {
     if (!YANDEX_METRIKA_ID) return;
+    window.dataLayer = window.dataLayer || [];
     (function (m, e, t, r, i, k, a) {
       m[i] =
         m[i] ||
@@ -738,11 +739,22 @@
       k.async = 1;
       k.src = r;
       a.parentNode.insertBefore(k, a);
-    })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+    })(
+      window,
+      document,
+      "script",
+      "https://mc.yandex.ru/metrika/tag.js?id=" + YANDEX_METRIKA_ID,
+      "ym"
+    );
     ym(YANDEX_METRIKA_ID, "init", {
+      ssr: true,
+      webvisor: true,
       clickmap: true,
-      trackLinks: true,
+      ecommerce: "dataLayer",
+      referrer: document.referrer,
+      url: location.href,
       accurateTrackBounce: true,
+      trackLinks: true,
     });
   }
 
