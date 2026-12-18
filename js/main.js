@@ -738,7 +738,11 @@
       a = e.getElementsByTagName(t)[0];
       k.async = 1;
       k.src = r;
-      a.parentNode.insertBefore(k, a);
+      if (a && a.parentNode) {
+        a.parentNode.insertBefore(k, a);
+      } else {
+        (e.head || e.documentElement).appendChild(k);
+      }
     })(
       window,
       document,
@@ -758,6 +762,10 @@
     });
   }
 
+  // Метрику поднимаем сразу при загрузке скрипта, не после остальных init —
+  // чтобы ошибка в UI не оставляла сайт без аналитики.
+  initYandexMetrika();
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileMenu();
     initHeaderShadow();
@@ -767,7 +775,6 @@
     initPriceModal();
     initAuthModal();
     initAuthLinks();
-    initYandexMetrika();
     if (window.BoyarFreshCart) window.BoyarFreshCart.refreshBadges();
     if (window.BoyarFreshAPI) window.BoyarFreshAPI.warmCsrf();
   });
