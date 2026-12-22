@@ -134,7 +134,7 @@
         "</h3>" +
         '<p class="panel__text">Статус: ' +
         escapeHtml(statusLabel(order.status)) +
-        " · version " +
+        " · версия " +
         order.version +
         "</p>" +
         '<div class="table-wrap"><table class="data-table"><thead><tr><th>Товар</th><th>Ед.</th><th>Кол-во</th><th>Цена продажи</th></tr></thead><tbody>' +

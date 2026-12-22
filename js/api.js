@@ -13,6 +13,16 @@
     return getCookie(CSRF_COOKIE);
   }
 
+  function toQuery(params) {
+    var q = new URLSearchParams();
+    Object.keys(params || {}).forEach(function (key) {
+      if (params[key] !== undefined && params[key] !== null && params[key] !== "") {
+        q.set(key, params[key]);
+      }
+    });
+    return q.toString();
+  }
+
   async function warmCsrf() {
     if (!ensureCsrf()) {
       try {
@@ -129,9 +139,8 @@
       });
     },
     listOrders: function (params) {
-      var q = new URLSearchParams(params || {});
-      var qs = q.toString();
-      return request("/orders" + (qs ? "?" + qs : ""));
+      var q = toQuery(params);
+      return request("/orders" + (q ? "?" + q : ""));
     },
     getOrder: function (id) {
       return request("/orders/" + id);
@@ -150,8 +159,8 @@
         return request("/admin/orders?status=new&page_size=10");
       },
       listOrders: function (params) {
-        var q = new URLSearchParams(params || {});
-        return request("/admin/orders?" + q.toString());
+        var q = toQuery(params);
+        return request("/admin/orders" + (q ? "?" + q : ""));
       },
       getOrder: function (id) {
         return request("/admin/orders/" + id);
@@ -178,8 +187,8 @@
         });
       },
       listCustomers: function (params) {
-        var q = new URLSearchParams(params || {});
-        return request("/admin/customers?" + q.toString());
+        var q = toQuery(params);
+        return request("/admin/customers" + (q ? "?" + q : ""));
       },
       listProducts: function (params) {
         var q = new URLSearchParams();

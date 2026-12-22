@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="/assets/images/logo-fresh.svg">
-  <link rel="stylesheet" href="/css/styles.css?v=20251218a">
+  <link rel="stylesheet" href="/css/styles.css?v=20251222a">
 </head>
 <body>
   <header class="header" id="header">
@@ -54,7 +54,7 @@
             <article class="feature-card"><h3 class="feature-card__title">Новые заявки</h3><p class="feature-card__text" id="summary-new-orders">—</p></article>
             <article class="feature-card"><h3 class="feature-card__title">Запросы прайса</h3><p class="feature-card__text" id="summary-price-requests">—</p></article>
             <article class="feature-card"><h3 class="feature-card__title">Ближайшие доставки</h3><p class="feature-card__text" id="summary-deliveries">—</p></article>
-            <article class="feature-card"><h3 class="feature-card__title">Needs review</h3><p class="feature-card__text" id="summary-review">—</p></article>
+            <article class="feature-card"><h3 class="feature-card__title">На проверке</h3><p class="feature-card__text" id="summary-review">—</p></article>
           </div>
         </section>
 
@@ -63,17 +63,17 @@
             <span class="form__label">Статус</span>
             <select class="form__select" id="admin-order-status">
               <option value="">Все</option>
-              <option value="new">new</option>
-              <option value="quote_sent">quote_sent</option>
-              <option value="delivery_scheduled">delivery_scheduled</option>
-              <option value="delivering">delivering</option>
-              <option value="delivered">delivered</option>
-              <option value="rejected">rejected</option>
+              <option value="new">Новый</option>
+              <option value="quote_sent">КП отправлено</option>
+              <option value="delivery_scheduled">Доставка запланирована</option>
+              <option value="delivering">В доставке</option>
+              <option value="delivered">Доставлено</option>
+              <option value="rejected">Отклонён</option>
             </select>
           </label>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Номер</th><th>Компания</th><th>Контакт</th><th>Дата</th><th>Статус</th><th>Review</th></tr></thead>
+              <thead><tr><th>Номер</th><th>Компания</th><th>Контакт</th><th>Дата</th><th>Статус</th><th>Проверка</th></tr></thead>
               <tbody id="admin-orders-body"></tbody>
             </table>
           </div>
@@ -233,8 +233,8 @@
             <input class="form__input" id="admin-price-q" type="search" placeholder="Поиск: email, телефон, имя, компания" aria-label="Поиск запросов прайса">
             <select class="form__select" id="admin-price-state" aria-label="Статус запроса">
               <option value="">Все статусы</option>
-              <option value="new">new — новые</option>
-              <option value="sent">sent — отправленные</option>
+              <option value="new">Новые</option>
+              <option value="sent">Отправленные</option>
             </select>
             <button class="btn btn--secondary" type="submit">Найти</button>
           </form>
@@ -284,10 +284,10 @@
     </div>
   </main>
 
-  <script src="/js/api.js?v=20251218a" defer></script>
-  <script src="/js/cart.js?v=20251218a" defer></script>
-  <script src="/js/phone.js?v=20251218a" defer></script>
-  <script src="/js/main.js?v=20251218a" defer></script>
-  <script src="/js/admin.js?v=20251218a" defer></script>
+  <script src="/js/api.js?v=20251222a" defer></script>
+  <script src="/js/cart.js?v=20251222a" defer></script>
+  <script src="/js/phone.js?v=20251222a" defer></script>
+  <script src="/js/main.js?v=20251222a" defer></script>
+  <script src="/js/admin.js?v=20251222a" defer></script>
 </body>
 </html>
