@@ -6,17 +6,21 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: production-deploy
+  group: production-deploy-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   deploy:
     name: Deploy static + API
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Validate production Compose
+        run: docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
 
       - name: Prepare SSH
         env:
@@ -53,6 +57,7 @@ jobs:
             --exclude 'site' \
             --exclude 'backend' \
             --exclude 'docker-compose.yml' \
+            --exclude 'docker-compose.prod.yml' \
             --exclude '.gitignore' \
             --exclude '.gitattributes' \
             --exclude '.env' \
@@ -84,7 +89,7 @@ jobs:
             ./backend/ "$DEPLOY_USER@$DEPLOY_HOST:$APP_PATH/backend/"
           rsync -avz \
             -e "ssh -i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes" \
-            ./docker-compose.yml "$DEPLOY_USER@$DEPLOY_HOST:$APP_PATH/docker-compose.yml"
+            ./docker-compose.yml ./docker-compose.prod.yml "$DEPLOY_USER@$DEPLOY_HOST:$APP_PATH/"
           rsync -avz \
             -e "ssh -i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes" \
             ./nginx/ "$DEPLOY_USER@$DEPLOY_HOST:$APP_PATH/nginx/"
@@ -95,12 +100,11 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_APP_PATH: ${{ secrets.DEPLOY_APP_PATH }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          PUBLIC_BASE_URL: ${{ secrets.PUBLIC_BASE_URL }}
         run: |
           set -euo pipefail
           PORT="${DEPLOY_PORT:-22}"
           APP_PATH="${DEPLOY_APP_PATH:-/opt/apps/boyarskiy-kray}"
-          BASE_URL="${PUBLIC_BASE_URL:-http://${DEPLOY_HOST}:8080}"
+          BASE_URL="https://www.boyarkray.ru"
           ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" "APP_PATH='$APP_PATH' BASE_URL='$BASE_URL' bash -s" <<'EOS'
           set -euo pipefail
@@ -116,9 +120,9 @@ jobs:
             "SECRET_KEY=${SECRET}" \
             "ADMIN_EMAIL=admin@example.com" \
             "ADMIN_PASSWORD=ChangeMe-${PASS_SUFFIX}" \
-            "COOKIE_SECURE=false" \
+            "COOKIE_SECURE=true" \
             "PUBLIC_BASE_URL=${BASE_URL}" \
-            "CORS_ORIGINS=${BASE_URL},http://127.0.0.1:8080" \
+            "CORS_ORIGINS=${BASE_URL},https://boyarkray.ru" \
             "ENVIRONMENT=production" \
             > .env
           echo "Created ${APP_PATH}/.env — change ADMIN_PASSWORD immediately."
@@ -141,21 +145,23 @@ jobs:
           cd "$APP_PATH"
           run_compose() {
             if docker compose version >/dev/null 2>&1; then
-              docker compose "$@"
+              docker compose -f docker-compose.yml -f docker-compose.prod.yml "$@"
             elif sudo -n docker compose version >/dev/null 2>&1; then
-              sudo -n docker compose "$@"
+              sudo -n docker compose -f docker-compose.yml -f docker-compose.prod.yml "$@"
             else
               echo "deploy user cannot run docker compose (add to docker group or passwordless sudo)" >&2
               exit 1
             fi
           }
+          run_compose config --quiet
           run_compose build api
           run_compose up -d
           # nginx подхватит новую статику из ./site без recreate, но конфиг мог измениться
           run_compose up -d --force-recreate boyarskiy-kray
+          run_compose exec -T boyarskiy-kray nginx -t
           for i in 1 2 3 4 5 6 7 8 9 10; do
-            if curl -fsS http://127.0.0.1:8080/health >/dev/null; then
-              echo "health ok"
+            if run_compose exec -T boyarskiy-kray wget -qO- http://127.0.0.1/health | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"'; then
+              echo "container health ok"
               exit 0
             fi
             sleep 3
@@ -164,6 +170,9 @@ jobs:
           run_compose ps || true
           exit 1
           EOS
+
+      - name: Verify public HTTPS
+        run: bash deploy/check-https.sh
 
       - name: Cleanup
         if: always()
