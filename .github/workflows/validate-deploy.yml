@@ -1,0 +1,33 @@
+name: Validate deployment configuration
+
+on:
+  pull_request:
+    paths:
+      - 'docker-compose*.yml'
+      - 'nginx/**'
+      - 'deploy/**'
+      - '.github/workflows/deploy.yml'
+      - '.github/workflows/validate-deploy.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate local and production Compose
+        run: |
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+      - name: Validate Nginx syntax
+        run: |
+          docker run --rm --add-host api:127.0.0.1 \
+            -v "$PWD/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+            nginx:alpine nginx -t
+      - name: Validate public check script syntax
+        run: |
+          bash -n deploy/check-https.sh
+          bash -n deploy/preflight.sh
+          bash -n deploy/setup-docker.sh
