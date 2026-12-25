@@ -34,7 +34,7 @@ cp .env.example .env
 mkdir -p site
 rsync -a --delete \
   --exclude site --exclude .git --exclude .github --exclude deploy \
-  --exclude nginx --exclude backend --exclude docker-compose.yml \
+  --exclude nginx --exclude backend --exclude docker-compose.yml --exclude docker-compose.prod.yml \
   --exclude '*.md' --exclude .env --exclude data \
   ./ site/
 
@@ -77,18 +77,20 @@ python -m http.server 8765
 
 ## Деплой: GitHub → DigitalOcean
 
-На сервере уже может работать Traefik (bbmarket). Этот стек поднимается отдельно на порту `8080`.
+На production используется существующий Traefik (сеть `proxy`, resolver `letsencrypt`). Локальный запуск остаётся на порту `8080` без Traefik. Production overlay добавляет HTTPS, сохраняя временный прямой HTTP-доступ на 8080 для диагностики; не используйте его для ввода паролей или персональных данных.
 
 1. Один раз: `deploy/setup-docker.sh` (нужен `.env` на сервере).
 2. GitHub Secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH` (`…/site`), `DEPLOY_APP_PATH` (`…/boyarskiy-kray`), `DEPLOY_SSH_KEY`.
-3. Push в `main` синхронизирует статику в `site/`, обновляет `backend/` и пересобирает API. SQLite и медиа живут в Docker volume `boyarskiy_data` и не удаляются rsync.
+3. Push в `main` синхронизирует статику в `site/`, обновляет `backend/`, оба Compose-файла и Nginx и пересобирает API. SQLite и медиа живут в Docker volume `boyarskiy_data` и не удаляются rsync. Проверки релиза проверяют внутренний Nginx/API, публичную HTTPS-главную, JSON `/health` и редирект apex → www.
+4. Workflow не выполняет деплой из других веток, включая ручной запуск. Вручную на production всегда используйте `docker compose -f docker-compose.yml -f docker-compose.prod.yml ...` (обычный `docker compose` только для локального запуска).
 
 ## Домен и HTTPS
 
-1. A-запись на IP Droplet.
-2. В `docker-compose.yml` уберите `ports`, включите Traefik-лейблы.
-3. `COOKIE_SECURE=true`, обновите `PUBLIC_BASE_URL` и `CORS_ORIGINS`.
-4. Закройте порт 8080.
+1. A-записи `boyarkray.ru` и `www.boyarkray.ru` на IP Droplet. Существующий Traefik должен иметь HTTPS entrypoint `websecure`, resolver `letsencrypt` и сеть `proxy`.
+2. До первого релиза этого изменения сверить `docker-compose.prod.yml` и `nginx/default.conf` с реально работающей конфигурацией на сервере. Сохранить резервную копию Compose/Nginx и `.env` вне репозитория, отдельно проверить резервную копию SQLite/медиа. Не копировать `.env` в Git. Проверить `docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet`.
+3. Существующий `.env` не меняется автоматически. Для HTTPS проверить `COOKIE_SECURE=true`, `PUBLIC_BASE_URL=https://www.boyarkray.ru`, `CORS_ORIGINS=https://www.boyarkray.ru,https://boyarkray.ru`; согласовать переход, если HTTP:8080 пока используется. Новая установка создаёт `.env` с HTTPS по умолчанию. Секреты и пароли не выводить.
+4. После проверки снимите публикацию 8080 отдельным согласованным изменением. Никакая проверка релиза больше не зависит от публичного 8080.
+5. При сбое восстановите проверенные файлы конфигурации и предыдущий образ/ревизию (не удалять том и не делать `down -v`); повторить внутренние и публичные проверки. После разрешённого выката отдельно проверить `https://bbmarket.live` и доступность из нужных сетей. Успех GitHub Actions не гарантирует доступность из каждой сети РФ.
 
 ## Перед продакшеном
 
