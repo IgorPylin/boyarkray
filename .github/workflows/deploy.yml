@@ -37,6 +37,24 @@ jobs:
           PORT="${DEPLOY_PORT:-22}"
           ssh-keyscan -p "$PORT" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
+      - name: Preflight existing server and backup changed configuration
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_APP_PATH: ${{ secrets.DEPLOY_APP_PATH }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          APP_PATH="${DEPLOY_APP_PATH:-/opt/apps/boyarskiy-kray}"
+          # Record Bazaar's public baseline before touching Boyarkray.
+          curl -fsSL --connect-timeout 10 --max-time 25 https://bbmarket.live/ -o /dev/null
+          COMPOSE_SHA=$(sha256sum docker-compose.yml | awk '{print $1}')
+          OVERLAY_SHA=$(sha256sum docker-compose.prod.yml | awk '{print $1}')
+          NGINX_SHA=$(sha256sum nginx/default.conf | awk '{print $1}')
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" bash -s -- "$APP_PATH" "$COMPOSE_SHA" "$OVERLAY_SHA" "$NGINX_SHA" < deploy/preflight.sh
+
       - name: Sync static site into site/
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
@@ -172,7 +190,10 @@ jobs:
           EOS
 
       - name: Verify public HTTPS
-        run: bash deploy/check-https.sh
+        run: |
+          bash deploy/check-https.sh
+          curl -fsSL --connect-timeout 10 --max-time 25 https://bbmarket.live/ -o /dev/null
+          echo "Bazaar public HTTPS still responds"
 
       - name: Cleanup
         if: always()
