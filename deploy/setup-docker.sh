@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Первичная настройка «Боярский Край Фреш» на сервере.
-# nginx + FastAPI, порт 8080; Traefik/bbmarket не затрагиваются.
+# nginx + FastAPI, существующий Traefik (proxy/letsencrypt); конфигурация bbmarket не меняется.
 #
 #   sudo mkdir -p /opt/apps/boyarskiy-kray
 #   sudo git clone https://github.com/IgorPylin/boyarkray.git /opt/apps/boyarskiy-kray
@@ -27,6 +27,10 @@ if [ ! -f .env ]; then
   exit 1
 fi
 
+docker network inspect proxy >/dev/null
+compose=(docker compose -f docker-compose.yml -f docker-compose.prod.yml)
+"${compose[@]}" config --quiet
+
 echo ">> Создаю папку site/ (только публичная статика)"
 mkdir -p site
 rsync -a --delete \
@@ -37,6 +41,7 @@ rsync -a --delete \
   --exclude 'nginx' \
   --exclude 'backend' \
   --exclude 'docker-compose.yml' \
+  --exclude 'docker-compose.prod.yml' \
   --exclude '.gitignore' \
   --exclude '.gitattributes' \
   --exclude '.env' \
@@ -60,14 +65,14 @@ if command -v ufw >/dev/null 2>&1; then
 fi
 
 echo ">> Собираю и запускаю контейнеры"
-docker compose build
-docker compose up -d
-docker compose ps
+"${compose[@]}" build
+"${compose[@]}" up -d
+"${compose[@]}" ps
 
 echo ""
 echo "================================================================"
-echo " Готово. Сайт: http://<IP_СЕРВЕРА>:${HTTP_PORT}"
-echo " Health: http://<IP_СЕРВЕРА>:${HTTP_PORT}/health"
+echo " Контейнеры запущены. Проверьте https://www.boyarkray.ru и /health."
+echo " Временный HTTP для диагностики: http://<IP_СЕРВЕРА>:${HTTP_PORT}"
 echo ""
 echo " GitHub Secrets:"
 echo "  DEPLOY_PATH=${PROJECT_DIR}/site"
