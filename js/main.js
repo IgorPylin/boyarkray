@@ -1,11 +1,13 @@
 (function () {
   "use strict";
 
-  var YANDEX_METRIKA_ID = 115154316;
+  var YANDEX_METRIKA_IDS = [115154316, 115641996];
 
   function trackEvent(eventName) {
-    if (typeof ym === "function" && YANDEX_METRIKA_ID) {
-      ym(YANDEX_METRIKA_ID, "reachGoal", eventName);
+    if (typeof ym === "function") {
+      YANDEX_METRIKA_IDS.forEach(function (counterId) {
+        if (counterId) ym(counterId, "reachGoal", eventName);
+      });
     }
     if (typeof gtag === "function") {
       gtag("event", eventName);
@@ -722,7 +724,8 @@
   }
 
   function initYandexMetrika() {
-    if (!YANDEX_METRIKA_ID) return;
+    var ids = YANDEX_METRIKA_IDS.filter(Boolean);
+    if (!ids.length) return;
     window.dataLayer = window.dataLayer || [];
     (function (m, e, t, r, i, k, a) {
       m[i] =
@@ -732,7 +735,7 @@
         };
       m[i].l = 1 * new Date();
       for (var j = 0; j < document.scripts.length; j++) {
-        if (document.scripts[j].src === r) return;
+        if ((document.scripts[j].src || "").indexOf("mc.yandex.ru/metrika/tag.js") !== -1) return;
       }
       k = e.createElement(t);
       a = e.getElementsByTagName(t)[0];
@@ -747,18 +750,20 @@
       window,
       document,
       "script",
-      "https://mc.yandex.ru/metrika/tag.js?id=" + YANDEX_METRIKA_ID,
+      "https://mc.yandex.ru/metrika/tag.js?id=" + ids[0],
       "ym"
     );
-    ym(YANDEX_METRIKA_ID, "init", {
-      ssr: true,
-      webvisor: true,
-      clickmap: true,
-      ecommerce: "dataLayer",
-      referrer: document.referrer,
-      url: location.href,
-      accurateTrackBounce: true,
-      trackLinks: true,
+    ids.forEach(function (counterId) {
+      ym(counterId, "init", {
+        ssr: true,
+        webvisor: true,
+        clickmap: true,
+        ecommerce: "dataLayer",
+        referrer: document.referrer,
+        url: location.href,
+        accurateTrackBounce: true,
+        trackLinks: true,
+      });
     });
   }
 
