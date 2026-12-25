@@ -84,6 +84,8 @@ python -m http.server 8765
 3. Push в `main` синхронизирует статику в `site/`, обновляет `backend/`, оба Compose-файла и Nginx и пересобирает API. SQLite и медиа живут в Docker volume `boyarskiy_data` и не удаляются rsync. Проверки релиза проверяют внутренний Nginx/API, публичную HTTPS-главную, JSON `/health` и редирект apex → www.
 4. Workflow не выполняет деплой из других веток, включая ручной запуск. Вручную на production всегда используйте `docker compose -f docker-compose.yml -f docker-compose.prod.yml ...` (обычный `docker compose` только для локального запуска).
 
+Перед синхронизацией workflow проверяет наличие существующего Traefik, совпадение текущего тома `/data` и Compose, публичный Bazaar. При отличиях Compose/Nginx создаёт закрытую резервную копию конфигов, SQLite (online backup, quick_check) и media в `~/.boyarkray-release-backups/` пользователя деплоя вне приложения и `site/`. При неудаче останавливается до rsync. Копии сохраняются; контролируйте свободное место и переносите их в отдельное хранилище по регламенту.
+
 ## Домен и HTTPS
 
 1. A-записи `boyarkray.ru` и `www.boyarkray.ru` на IP Droplet. Существующий Traefik должен иметь HTTPS entrypoint `websecure`, resolver `letsencrypt` и сеть `proxy`.
