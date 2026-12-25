@@ -1,7 +1,7 @@
 # «Боярский Край Фреш» — nginx (статика) + FastAPI (API/SQLite).
 #
-# Сейчас: http://<IP>:8080
-# Позже с доменом: Traefik-лейблы, без ports (см. README).
+# Локальный запуск: http://127.0.0.1:8080
+# Production: дополнительно docker-compose.prod.yml (см. README).
 
 services:
   api:
@@ -48,27 +48,6 @@ services:
     volumes:
       - ./site:/usr/share/nginx/html:ro
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-
-    # --- ВАРИАНТ С ДОМЕНОМ ЧЕРЕЗ TRAEFIK (включить позже) ---
-    # Уберите секцию "ports" выше и раскомментируйте всё ниже.
-    #
-    # networks:
-    #   - TRAEFIK_NETWORK
-    # labels:
-    #   - "traefik.enable=true"
-    #   - "traefik.docker.network=TRAEFIK_NETWORK"
-    #   - "traefik.http.routers.boyar.rule=Host(`boyarskiy-kray.ru`)"
-    #   - "traefik.http.routers.boyar.entrypoints=websecure"
-    #   - "traefik.http.routers.boyar.tls.certresolver=RESOLVER_NAME"
-    #   - "traefik.http.services.boyar.loadbalancer.server.port=80"
-    #   - "traefik.http.routers.boyar-http.rule=Host(`boyarskiy-kray.ru`)"
-    #   - "traefik.http.routers.boyar-http.entrypoints=web"
-    #   - "traefik.http.routers.boyar-http.middlewares=boyar-redirect"
-    #   - "traefik.http.middlewares.boyar-redirect.redirectscheme.scheme=https"
-
-  # networks:
-  #   TRAEFIK_NETWORK:
-  #     external: true
 
 volumes:
   boyarskiy_data:
