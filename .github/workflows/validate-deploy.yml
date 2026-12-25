@@ -27,4 +27,7 @@ jobs:
             -v "$PWD/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
             nginx:alpine nginx -t
       - name: Validate public check script syntax
-        run: bash -n deploy/check-https.sh
+        run: |
+          bash -n deploy/check-https.sh
+          bash -n deploy/preflight.sh
+          bash -n deploy/setup-docker.sh
